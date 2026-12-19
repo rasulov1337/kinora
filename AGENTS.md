@@ -9,7 +9,7 @@
 ## Where to make changes
 
 - `src/main.jsx` mounts the app. Use `@/` for imports from `src/` in Vite modules and relative paths in modules used directly by Node, including tests.
-- `src/app/App.jsx` owns the tree, editor and view state. `src/styles/global.css` contains the layout, themes and breakpoints. See `docs/PRODUCT.md` and `docs/DESIGN.md` for design decisions.
+- `src/app/App.jsx` coordinates the tree and view state. The profile form lives in `src/features/people/components/PersonEditor.jsx`. Tree rendering and viewport controls live in `src/features/tree/`. `src/styles/global.css` contains the layout, themes and breakpoints. See `docs/PRODUCT.md` and `docs/DESIGN.md` for design decisions.
 - `src/features/tree/layout/layout.mjs` computes positions and connectors for React Flow and `src/features/export/printTree.js`. Test screen and export geometry together. Check sibling alignment, chronological order, multiple partners and branches of unequal depth.
 - `src/domain/people/` contains date and surname rules. `src/domain/family/parents.mjs` ranks parent suggestions. `src/services/heritage.mjs` handles profile validation, relationship labels, focused views, history and encrypted backups.
 - `src/services/transfer.mjs` handles JSON and bundled portraits. `src/features/export/structure.mjs` builds numbered, privacy-safe exports. Keep its explicit field allowlist when adding profile fields.

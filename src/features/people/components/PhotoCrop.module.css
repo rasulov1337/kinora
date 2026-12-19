@@ -1,0 +1,61 @@
+.photoCrop {
+  box-sizing: border-box;
+  width: min(480px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.photoCrop::backdrop {
+  background: #07151dc4;
+}
+
+.photoCropContent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 18px;
+}
+
+.photoCropContent p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.photoCropPreview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  background: var(--canvas);
+  border-radius: 4px;
+}
+
+.photoCropPreview canvas {
+  display: block;
+  width: min(100%, max(180px, 100dvh - 320px));
+  border-radius: 5px;
+  height: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+.photoCropPreview canvas:active {
+  cursor: grabbing;
+}
+
+.photoCropContent label {
+  display: grid;
+  grid-template-columns: minmax(8em, 1fr) 2fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.photoCropContent input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}

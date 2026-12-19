@@ -1,0 +1,47 @@
+.archive {
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+.archive form {
+  padding: 0;
+  gap: 12px;
+}
+.archive p,
+.step,
+.version small {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+.archive :global(.primary) {
+  margin: 0;
+}
+.archive h3 {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.version button {
+  color: var(--accent);
+}
+.relative,
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.step {
+  margin: 5px 0 5px 11px;
+}
+.relative img,
+.relative :global(.avatar) {
+  width: 38px;
+  height: 38px;
+  font-size: 12px;
+}
+@media (max-width: 360px) {
+  .archive {
+    padding: 14px;
+  }
+}

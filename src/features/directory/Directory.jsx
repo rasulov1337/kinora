@@ -1,3 +1,4 @@
+import styles from "./Directory.module.css";
 import React from "react";
 import { Portrait } from "@/shared/components/Portrait.jsx";
 import { displayName as name } from "@/domain/people/names.mjs";
@@ -32,8 +33,8 @@ export function Directory({
     )
     .sort((a, b) => name(a).localeCompare(name(b)));
   const directoryContent = (
-    <div className="directory">
-      <div className="wordmark">
+    <div className={styles.directory}>
+      <div className={styles.wordmark}>
         <Sprout size={33} />
         Kinora
         <button aria-label="Close directory" onClick={close}>
@@ -62,10 +63,10 @@ export function Directory({
           </button>
         ))}
       </nav>
-      <div className="peopleHeading">
+      <div className={styles.peopleHeading}>
         People <span>{visible.length}</span>
       </div>
-      <label className="find">
+      <label className={styles.find}>
         <Search size={17} />
         <input
           type="search"
@@ -78,7 +79,7 @@ export function Directory({
           }}
         />
       </label>
-      <div className="roster">
+      <div className={styles.roster}>
         {filtered.map((p) => (
           <button
             key={p.id}
@@ -102,10 +103,10 @@ export function Directory({
   );
   return (
     <>
-      <aside className="rail">{directoryContent}</aside>
+      <aside className={styles.rail}>{directoryContent}</aside>
       {directory && (
         <dialog
-          className="drawer"
+          className={styles.drawer}
           aria-label="Family directory"
           ref={(el) => {
             if (el && !el.open) el.showModal();

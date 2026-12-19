@@ -1,0 +1,144 @@
+.rail {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--rail);
+}
+.drawer {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(325px, 92vw);
+}
+.drawer::backdrop {
+  background: #09232965;
+}
+.directory {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  color: #eff8f7;
+  background: #122f35;
+  padding: 0 20px;
+  overflow: auto;
+  color-scheme: dark;
+}
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font:
+    600 27px Georgia,
+    serif;
+  letter-spacing: -0.75px;
+  margin: 29px 3px 35px;
+}
+.wordmark > svg {
+  color: #b7e8de;
+}
+.wordmark button {
+  margin-left: auto;
+}
+.rail .wordmark button {
+  display: none;
+}
+.directory nav,
+.roster {
+  display: grid;
+  gap: 3px;
+}
+.directory button {
+  color: #d5e4e6;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 12px;
+  font-weight: 550;
+  font-size: 15px;
+}
+.directory button:hover,
+.directory [aria-pressed="true"],
+.directory [aria-current] {
+  background: #2a4b50;
+  color: #fafefe;
+}
+.directory :focus-visible {
+  outline-color: #abded6;
+}
+.peopleHeading {
+  border-top: 1px solid #385357;
+  padding-top: 24px;
+  margin: 24px 4px 15px;
+  color: #adc8c9;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.65px;
+}
+.peopleHeading span {
+  margin-left: 7px;
+}
+.find {
+  display: flex;
+  flex: none;
+  align-items: center;
+  border: 1px solid #446065;
+  border-radius: 7px;
+  padding-left: 12px;
+  background: #203f45;
+  color: #b4c9cc;
+}
+.find input {
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  color: #f9ffff;
+  padding: 11px 4px;
+}
+.find input::placeholder {
+  color: #b4c9cc;
+}
+.find:focus-within {
+  outline: 2px solid #b7e8de;
+}
+.find input:focus-visible {
+  outline: none;
+}
+.roster {
+  overflow: auto;
+  flex: 1 0 135px;
+  align-content: start;
+  scrollbar-width: thin;
+  scrollbar-color: #406368 transparent;
+  margin: 12px -5px 0;
+  padding: 3px 4px 18px;
+}
+.roster button {
+  min-width: 0;
+  padding: 7px 6px;
+  font-size: 14px;
+  color: #f3f8f9;
+}
+.roster button > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.roster img,
+.roster :global(.avatar) {
+  width: 31px;
+  height: 31px;
+  outline: none;
+  border: 0;
+  border-radius: 5px;
+  color: #183738;
+  background: #cae0df;
+  font-size: 13px;
+}
+@media (max-width: 1000px) {
+  .rail {
+    display: none;
+  }
+  .drawer .directory {
+    padding-bottom: 12px;
+  }
+}

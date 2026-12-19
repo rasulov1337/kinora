@@ -1,3 +1,4 @@
+import styles from "./FamilyTree.module.css";
 import React from "react";
 import { ViewportPortal } from "@xyflow/react";
 
@@ -31,7 +32,7 @@ export function TreeConnections({ links, junctions, hidden, zoom }) {
             hidden ? "Co-parents" : "Parents of " + children.join(", ")
           }
           title={hidden ? "Co-parents" : "Parents of " + children.join(", ")}
-          className="junction"
+          className={styles.junction}
           style={{
             left: x,
             top: y,

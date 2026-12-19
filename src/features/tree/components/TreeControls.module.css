@@ -1,0 +1,64 @@
+.controls {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  left: calc(var(--rail) + 2vw);
+  right: 2vw;
+  justify-content: space-between;
+  bottom: 26px;
+  pointer-events: none;
+}
+.controls section {
+  pointer-events: auto;
+  border-radius: 8px;
+  padding: 3px;
+  box-shadow: none;
+}
+.controls section:first-child {
+  background: transparent;
+  border: none;
+}
+.controls section:first-child button:after {
+  content: attr(title);
+}
+@media (max-width: 690px) {
+  .controls {
+    bottom: 22px;
+    left: 6px;
+    right: 6px;
+  }
+  .controls section:first-child button:after {
+    display: none;
+  }
+}
+.controls.privateControls {
+  --rail: 0px;
+  justify-content: flex-end;
+}
+@media (max-width: 900px) {
+  .controls button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .controls section {
+    padding: 3px;
+    gap: 0;
+  }
+  .controls section i {
+    margin: 0 2px;
+  }
+  .controls section small {
+    width: 40px;
+  }
+  .controls section button {
+    padding: 5px;
+  }
+}
+@media (max-width: 360px) {
+  .controls section i {
+    display: none;
+  }
+  .controls section small {
+    width: 36px;
+  }
+}

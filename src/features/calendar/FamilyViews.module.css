@@ -1,0 +1,120 @@
+.familyView {
+  width: min(980px, 96vw);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0;
+  color: var(--ink);
+  background: var(--surface);
+  max-height: 94dvh;
+}
+.familyView::backdrop {
+  background: #0c1b3659;
+}
+.familyView > :global(.row) {
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+}
+.split aside {
+  border-left: 1px solid var(--line);
+  padding: 18px;
+  overflow: auto;
+  max-height: min(570px, 75dvh);
+}
+.split aside h3 {
+  margin: 8px 0 12px;
+}
+.split p,
+.split small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.split p {
+  margin: 10px 0;
+}
+.month {
+  padding: 20px;
+}
+.month select {
+  width: auto;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  gap: 4px;
+  margin: 15px 0;
+}
+.days small {
+  padding: 6px 0;
+}
+.days button {
+  background: var(--canvas);
+  flex-direction: column;
+  gap: 3px;
+  min-height: 58px;
+  padding: 4px;
+}
+.days span {
+  height: 17px;
+}
+.days svg,
+.event svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+.split :global(.lucide-flower-2) {
+  color: #a26ace;
+}
+.days [aria-current] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.split button[aria-pressed="true"] {
+  background: var(--hover);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.event {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.event small {
+  display: block;
+  min-width: 42px;
+}
+@media (max-width: 810px) {
+  .split {
+    display: block;
+  }
+  .split aside {
+    max-height: none;
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+  .month {
+    padding: 10px;
+  }
+  .days button {
+    min-height: 44px;
+  }
+  .familyView h2 {
+    font-size: 17px;
+  }
+  .familyView > :global(.row) {
+    padding: 8px 12px;
+  }
+  .familyView > :global(.row):first-child {
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    z-index: 1100;
+  }
+}

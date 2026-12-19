@@ -1,3 +1,4 @@
+import styles from "./TreeHeader.module.css";
 import { IconButton } from "@/shared/components/IconButton.jsx";
 import { dateLabel } from "@/domain/people/dates.mjs";
 import React, { useState } from "react";
@@ -110,10 +111,14 @@ export function TreeHeader({
     }
   }
   return (
-    <header className={hidden ? "structureMode" : ""}>
+    <header
+      className={
+        hidden ? `${styles.header} ${styles.structureMode}` : styles.header
+      }
+    >
       {!hidden && (
         <button
-          className="openIndex"
+          className={styles.openIndex}
           aria-label="People and family views"
           onClick={() => openDirectory()}
         >
@@ -146,10 +151,10 @@ export function TreeHeader({
           </span>
         </div>
       </article>
-      <div className="tools">
+      <div className={styles.tools}>
         {hidden ? (
           <>
-            <button className="optionsButton" onClick={togglePrivacy}>
+            <button className={styles.optionsButton} onClick={togglePrivacy}>
               <Eye />
               Show details
             </button>
@@ -162,7 +167,7 @@ export function TreeHeader({
           <>
             {" "}
             <button
-              className="optionsButton"
+              className={styles.optionsButton}
               aria-label="Tree options"
               popoverTarget="moreTools"
             >
@@ -229,20 +234,20 @@ export function TreeHeader({
         )}
         <div popover="auto" id="formats" ref={formats}>
           <button
-            className="privacyToggle"
+            className={styles.privacyToggle}
             aria-pressed={hidden}
             onClick={togglePrivacy}
           >
             <EyeOff />
             {hidden ? "Structure only · On" : "Hide personal details"}
           </button>
-          <p className="privacyNote">
+          <p className={styles.privacyNote}>
             {hidden
               ? "Only numbered people and family connections will be exported."
               : "Names, photos and dates are visible."}
           </p>
           {focused && (
-            <p className="privacyNote">
+            <p className={styles.privacyNote}>
               PDF, PNG and JSON include only this view. Backups include the full
               tree.
             </p>

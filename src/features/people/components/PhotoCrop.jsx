@@ -1,3 +1,4 @@
+import styles from "./PhotoCrop.module.css";
 import React, { useLayoutEffect, useRef, useState } from "react";
 
 export async function decodePhoto(file) {
@@ -58,7 +59,7 @@ export function PhotoCrop({ image, onCancel, onApply }) {
 
   return (
     <dialog
-      className="photoCrop"
+      className={styles.photoCrop}
       aria-labelledby="photoCropTitle"
       ref={(node) => {
         if (node && !node.open) node.showModal();
@@ -69,14 +70,14 @@ export function PhotoCrop({ image, onCancel, onApply }) {
         onCancel();
       }}
     >
-      <div className="photoCropContent">
+      <div className={styles.photoCropContent}>
         <h2 id="photoCropTitle">Crop profile photo</h2>
         <p>
           {maxZoom > 1
             ? "Drag the photo to position it. Zoom in for a closer crop."
             : "This photo is already at full resolution for the portrait."}
         </p>
-        <div className="photoCropPreview">
+        <div className={styles.photoCropPreview}>
           <canvas
             ref={canvas}
             width={880}

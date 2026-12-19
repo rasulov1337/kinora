@@ -1,3 +1,4 @@
+import styles from "./TreeControls.module.css";
 import React from "react";
 import { IconButton } from "@/shared/components/IconButton.jsx";
 import { Maximize, Minus, Plus, Undo2, Redo2 } from "lucide-react";
@@ -7,7 +8,13 @@ export function TreeControls({ hidden, undo, redo, home }) {
   const flow = useReactFlow();
   const { zoom } = useViewport();
   return (
-    <footer>
+    <footer
+      className={
+        hidden
+          ? `${styles.controls} ${styles.privateControls}`
+          : styles.controls
+      }
+    >
       {!hidden && (
         <section aria-label="Tree controls">
           <IconButton

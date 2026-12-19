@@ -1,0 +1,123 @@
+.profile {
+  background: var(--canvas);
+  padding: 13px;
+  border-radius: 12px;
+  font-size: 12px;
+  gap: 6px;
+}
+@media (max-width: 395px) {
+  .profile {
+    padding: 8px;
+  }
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.editor details {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.editor summary {
+  cursor: pointer;
+  font-weight: 750;
+  font-size: 15px;
+}
+.editor details label {
+  margin-top: 14px;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+}
+.sexToggle {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.sexToggle legend {
+  font-size: 13px;
+  padding: 0;
+  margin-bottom: 7px;
+}
+.sexToggle > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  padding: 3px;
+  border-radius: 10px;
+}
+.sexToggle label {
+  position: relative;
+  cursor: pointer;
+}
+.sexToggle input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  height: 100%;
+  cursor: pointer;
+}
+.sexToggle span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px;
+  border-radius: 7px;
+  color: var(--muted);
+}
+.sexToggle label:hover span {
+  background: var(--hover);
+}
+.sexToggle input:checked + span {
+  color: #fafcff;
+  background: #12675e;
+  font-weight: 750;
+}
+.sexToggle input[value="Female"]:checked + span {
+  background: #7443ac;
+}
+.sexToggle input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.profile :global(.outline) {
+  position: relative;
+}
+.profile .photoFile {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.profile :global(.outline):focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.hint,
+.sexToggle legend small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.hint {
+  margin-top: -12px;
+}
+@media (max-width: 900px) {
+  .profile :global(.outline) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+.viewFamily {
+  gap: 8px;
+  color: var(--accent);
+  font-size: 14px;
+}

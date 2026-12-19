@@ -1,0 +1,21 @@
+.route {
+  position: absolute;
+  top: calc(var(--bar) + 8px);
+  left: calc(var(--rail) + 12px);
+  padding-left: 14px;
+}
+.saved:not(:empty) {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 90px;
+  max-width: 90%;
+  width: max-content;
+  overflow-wrap: anywhere;
+  background: var(--ink);
+  color: var(--surface);
+  padding: 10px 16px;
+  border-radius: 10px;
+  pointer-events: none;
+  font-size: 13px;
+}

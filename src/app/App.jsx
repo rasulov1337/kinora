@@ -1,3 +1,5 @@
+import styles from "./App.module.css";
+import treeStyles from "@/features/tree/components/FamilyTree.module.css";
 import React, { useState, useEffect, useMemo } from "react";
 import { X } from "lucide-react";
 import {
@@ -98,17 +100,17 @@ export function App() {
               label: showLabels && labels?.get(p.id),
             },
         className:
-          (root?.id === p.id ? "viewRoot " : "") +
+          (root?.id === p.id ? treeStyles.viewRoot + " " : "") +
           (route
             ? route.path.includes(p.id)
-              ? "onPath"
-              : "offPath"
+              ? treeStyles.onPath
+              : treeStyles.offPath
             : branch
               ? p.id === focusId
-                ? "onPath"
+                ? treeStyles.onPath
                 : branch.has(p.id)
                   ? ""
-                  : "distant"
+                  : treeStyles.distant
               : ""),
         width: W,
         height: H,
@@ -247,7 +249,7 @@ export function App() {
         hidden={hidden}
         focusPerson={focusPerson}
       />
-      <div role="status" className="saved">
+      <div role="status" className={styles.saved}>
         {saved && "Saved " + name(displayed.get(saved.id)) + " in this browser"}
       </div>
 
@@ -308,7 +310,7 @@ export function App() {
         />
       )}
       {route && (
-        <section className="route">
+        <section className={styles.route}>
           {route.label}
           <button aria-label="Clear relationship" onClick={() => mark(null)}>
             <X />

@@ -1,3 +1,4 @@
+import styles from "./FamilyViewBar.module.css";
 import React from "react";
 import { X } from "lucide-react";
 
@@ -9,7 +10,13 @@ export function FamilyViewBar({
   setShowLabels,
 }) {
   return (
-    <div className="viewBar" role="group" aria-label="Family view">
+    <div
+      className={
+        hidden ? `${styles.viewBar} ${styles.privateBar}` : styles.viewBar
+      }
+      role="group"
+      aria-label="Family view"
+    >
       <select
         aria-label="View relatives"
         value={view.mode}

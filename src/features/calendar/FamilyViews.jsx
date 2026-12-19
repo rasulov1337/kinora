@@ -1,3 +1,4 @@
+import styles from "./FamilyViews.module.css";
 import { displayName } from "@/domain/people/names.mjs";
 import React, { useState, lazy, Suspense } from "react";
 import { X, ChevronLeft, ChevronRight, Cake, Flower2 } from "lucide-react";
@@ -28,8 +29,8 @@ function Calendar({ people, edit }) {
     pick(null);
   }
   return (
-    <div className="split">
-      <div className="month">
+    <div className={styles.split}>
+      <div className={styles.month}>
         <div className="row">
           <button aria-label="Previous month" onClick={() => go(month - 1)}>
             <ChevronLeft />
@@ -41,7 +42,7 @@ function Calendar({ people, edit }) {
             <ChevronRight />
           </button>
         </div>
-        <div className="days">
+        <div className={styles.days}>
           {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
             <small key={d}>{d}</small>
           ))}
@@ -108,7 +109,7 @@ function Calendar({ people, edit }) {
         )}
         {events.map((e) => (
           <button
-            className="event"
+            className={styles.event}
             key={e.person.id + e.type}
             onClick={() => {
               go(e.month - 1);
@@ -129,7 +130,7 @@ function Calendar({ people, edit }) {
 function Event({ event: e, edit }) {
   const p = e.person;
   return (
-    <button className="event" onClick={() => edit(p)}>
+    <button className={styles.event} onClick={() => edit(p)}>
       {e.type === "birthday" ? <Cake /> : <Flower2 />}
       <div>
         {displayName(p)}
@@ -158,7 +159,7 @@ function Event({ event: e, edit }) {
 export function FamilyView({ kind, close, ...props }) {
   return (
     <dialog
-      className="familyView"
+      className={styles.familyView}
       aria-labelledby="viewTitle"
       ref={(el) => {
         if (el && !el.open) el.showModal();

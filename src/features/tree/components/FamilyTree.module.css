@@ -1,0 +1,241 @@
+.junction {
+  display: grid;
+  place-items: center;
+}
+.canvas {
+  position: absolute;
+  inset: var(--bar) 0 0 var(--rail);
+}
+.card {
+  --tone: var(--muted);
+  --ring: var(--line);
+  pointer-events: auto;
+  border-radius: 12px;
+}
+.Male {
+  --tone: #2471d0;
+  --ring: #85b7ef;
+}
+.Female {
+  --tone: #8250c2;
+  --ring: #bba0ea;
+}
+.junction {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--link);
+  border: 2px solid var(--canvas);
+}
+.empty {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  width: min(310px, 90%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.empty h2 {
+  color: var(--ink);
+  margin: 14px 0 6px;
+}
+.offPath {
+  opacity: 0.35;
+}
+.shortName {
+  display: none;
+}
+.card,
+.card:enabled:hover,
+.card:focus-visible,
+.onPath .card {
+  flex-direction: column;
+  width: 208px;
+  height: 176px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 7px 0 0;
+  gap: 12px;
+  text-align: center;
+  justify-content: start;
+}
+.card img,
+.card :global(.avatar) {
+  width: 106px;
+  height: 106px;
+  border-radius: 7px;
+  border: 0;
+  outline: 1px solid var(--line);
+  outline-offset: 3px;
+  object-fit: cover;
+  font-size: 30px;
+}
+.card .sex {
+  top: 91px;
+  left: 137px;
+  width: 24px;
+  height: 24px;
+  position: absolute;
+  border-radius: 50%;
+  background: var(--tone);
+  color: #fafcff;
+  padding: 2px;
+  border: 2px solid var(--canvas);
+}
+.card .bio {
+  display: grid;
+  min-width: 0;
+  max-width: 208px;
+  background: var(--canvas);
+  padding: 0 4px;
+}
+.card strong {
+  font-size: 19px;
+  letter-spacing: -0.55px;
+  font-weight: 720;
+  line-height: 25px;
+}
+.card .bio small {
+  white-space: normal;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  margin-top: 4px;
+  line-height: 18px;
+}
+.card:hover img,
+.card:hover :global(.avatar),
+.onPath .card img,
+.onPath .card :global(.avatar) {
+  outline: 2px solid var(--accent);
+}
+.card:hover strong {
+  color: var(--accent);
+}
+.onPath .card {
+  outline: none;
+}
+@media (max-width: 690px) {
+  .overview .card .bio,
+  .overview .card .sex {
+    display: none;
+  }
+  .overview .shortName {
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 33px;
+    font-weight: 730;
+    line-height: 39px;
+  }
+  .overview .card:has(.kinLabel) {
+    gap: 3px;
+  }
+  .overview .card:has(.kinLabel) .shortName {
+    font-size: 26px;
+    line-height: 30px;
+  }
+  .overview .card .bio:has(.kinLabel) {
+    display: grid;
+    width: 100%;
+  }
+  .overview .bio:has(.kinLabel) strong {
+    display: none;
+  }
+  .overview .card .bio .kinLabel {
+    font-size: 21px;
+    line-height: 24px;
+    margin: 0;
+  }
+  .overview .card img,
+  .overview :global(.avatar) {
+    outline: 4px solid var(--ring);
+  }
+}
+.distant {
+  opacity: 0.48;
+}
+.distant:hover,
+.distant:focus-within {
+  opacity: 1;
+}
+.onPath .card img,
+.onPath .card :global(.avatar) {
+  outline-width: 3px;
+}
+.canvas.privateCanvas {
+  --rail: 0px;
+}
+.privateNode {
+  height: 176px;
+  display: flex;
+  justify-content: center;
+  background: transparent;
+}
+.privateNode span {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 176px;
+  background: var(--surface);
+  border: 2px solid var(--link);
+  border-radius: 12px;
+  font-size: 36px;
+  font-variant-numeric: tabular-nums;
+}
+.viewRoot .card img,
+.viewRoot .card :global(.avatar),
+.viewRoot .privateNode span {
+  outline: 4px solid var(--accent);
+  outline-offset: 4px;
+}
+.card .bio .kinLabel {
+  color: var(--accent);
+  font-weight: 700;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.card:has(.maidenName) {
+  gap: 3px;
+}
+.card .maidenName {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 18px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.card .maidenName + small {
+  margin-top: 0;
+}
+@media (max-width: 690px) {
+  .overview .card .bio:has(.maidenName) {
+    display: grid;
+    width: 100%;
+  }
+  .overview .card:has(.maidenName) .shortName {
+    display: none;
+  }
+  .overview .card .bio:has(.maidenName) strong {
+    display: block;
+    line-height: 21px;
+  }
+  .overview .card .maidenName {
+    font-size: 19px;
+    line-height: 20px;
+  }
+  .overview .card .maidenName + small {
+    line-height: 18px;
+    font-size: 17px;
+  }
+}

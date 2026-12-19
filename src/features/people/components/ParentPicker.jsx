@@ -1,3 +1,4 @@
+import styles from "./ParentPicker.module.css";
 import { displayName } from "@/domain/people/names.mjs";
 import { photoUrl } from "@/services/transfer.mjs";
 import React, { useId, useRef, useState, useEffect, useMemo } from "react";
@@ -64,13 +65,13 @@ export function ParentPicker({ people, child, index, onSelect }) {
   }
   return (
     <div
-      className="parentPicker"
+      className={styles.parentPicker}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) close();
       }}
     >
       <label htmlFor={id}>{label}</label>
-      <div className="parentField">
+      <div className={styles.parentField}>
         <Search size={17} />
         <input
           ref={input}
@@ -114,7 +115,7 @@ export function ParentPicker({ people, child, index, onSelect }) {
           id={id + "-list"}
           role="listbox"
           aria-label={label + " options"}
-          className="parentResults"
+          className={styles.parentResults}
         >
           {!results.length && (
             <p role="status">
@@ -126,7 +127,7 @@ export function ParentPicker({ people, child, index, onSelect }) {
           {results.map(({ person, full, suggested }, i) => (
             <React.Fragment key={person.id}>
               {results[i - 1]?.suggested !== suggested && (
-                <div role="presentation" className="parentGroup">
+                <div role="presentation" className={styles.parentGroup}>
                   {suggested
                     ? "Suggested by surname"
                     : i

@@ -1,3 +1,5 @@
+import styles from "./MapView.module.css";
+import viewStyles from "@/features/calendar/FamilyViews.module.css";
 import { displayName } from "@/domain/people/names.mjs";
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import L from "leaflet";
@@ -158,9 +160,12 @@ export default function MapView({ people, edit, savePin }) {
     return () => layer.remove();
   }, [candidate, selected]);
   return (
-    <div className="split geography">
-      <div className="mapArea">
-        <div className={placing ? "plot placing" : "plot"} ref={container} />
+    <div className={`${viewStyles.split} ${styles.geography}`}>
+      <div className={styles.mapArea}>
+        <div
+          className={placing ? `${styles.plot} ${styles.placing}` : styles.plot}
+          ref={container}
+        />
         <small>
           Boundaries by Natural Earth · Cities from{" "}
           <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">
@@ -244,7 +249,7 @@ export default function MapView({ people, edit, savePin }) {
           <button
             key={e.key}
             aria-pressed={active === e.key}
-            className="event"
+            className={viewStyles.event}
             onClick={() => focus(e)}
           >
             <MapPin />
@@ -263,7 +268,11 @@ export default function MapView({ people, edit, savePin }) {
         {people
           .filter((p) => !entries.some((e) => e.p === p))
           .map((p) => (
-            <button key={p.id} className="event" onClick={() => edit(p)}>
+            <button
+              key={p.id}
+              className={viewStyles.event}
+              onClick={() => edit(p)}
+            >
               <Pencil /> {displayName(p)}
             </button>
           ))}

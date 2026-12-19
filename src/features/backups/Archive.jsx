@@ -1,3 +1,4 @@
+import styles from "./Archive.module.css";
 import { displayName as name } from "@/domain/people/names.mjs";
 import { birthLabel } from "@/domain/people/dates.mjs";
 import React, { useState, useEffect } from "react";
@@ -18,7 +19,7 @@ function Panel({ title, close, children }) {
       onCancel={close}
       onMouseDown={(e) => e.target === e.currentTarget && close()}
     >
-      <div className="archive">
+      <div className={styles.archive}>
         <div className="row">
           <h2>{title}</h2>
           <button aria-label="Close" onClick={close}>
@@ -77,12 +78,12 @@ export function Finder({ people, close, highlight }) {
                     return (
                       <React.Fragment key={id}>
                         {i > 0 && (
-                          <div className="step">
+                          <div className={styles.step}>
                             <ArrowDown size={15} />
                             {prev.parents.includes(id) ? "parent" : "child"}
                           </div>
                         )}
-                        <div className="relative">
+                        <div className={styles.relative}>
                           {p.photo ? (
                             <img src={photoUrl(p.photo)} alt="" />
                           ) : (
@@ -230,7 +231,7 @@ export function History({ tree, commit, close }) {
       ) : (
         <>
           {rows.map(({ tree: old, time }, i) => (
-            <div key={i} className="row version">
+            <div key={i} className={`row ${styles.version}`}>
               <div>
                 {old.title} ({old.people.length})<br />
                 <small>{new Date(time).toLocaleString()}</small>

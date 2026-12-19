@@ -1,3 +1,4 @@
+import styles from "./BirthInput.module.css";
 import React from "react";
 import { birthParts, birthValue, monthNames } from "@/domain/people/dates.mjs";
 export function BirthInput({ value, onChange }) {
@@ -24,7 +25,7 @@ export function BirthInput({ value, onChange }) {
     );
   }
   return (
-    <fieldset className="birth">
+    <fieldset name="birth" className={styles.birth}>
       <label>
         Birth date precision
         <select {...bind("mode")}>

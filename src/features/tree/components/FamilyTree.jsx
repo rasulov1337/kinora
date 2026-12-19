@@ -1,3 +1,4 @@
+import styles from "./FamilyTree.module.css";
 import React from "react";
 import { ReactFlow, useViewport } from "@xyflow/react";
 import { TreeDeciduous } from "lucide-react";
@@ -16,7 +17,16 @@ export function FamilyTree({
 }) {
   const { zoom } = useViewport();
   return (
-    <main ref={canvas} className={zoom < 0.48 ? "overview" : ""}>
+    <main
+      ref={canvas}
+      className={[
+        styles.canvas,
+        zoom < 0.48 && styles.overview,
+        hidden && styles.privateCanvas,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
       <ReactFlow
         style={{
           background: "var(--canvas)",
@@ -38,7 +48,7 @@ export function FamilyTree({
         />
       </ReactFlow>
       {!nodes.length && (
-        <div className="empty">
+        <div className={styles.empty}>
           <TreeDeciduous size={44} />
           <h2>Start your family tree</h2>
           <p>Choose Add person to begin, or import a Kinora JSON file.</p>

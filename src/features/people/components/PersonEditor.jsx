@@ -1,3 +1,4 @@
+import styles from "./PersonEditor.module.css";
 import React, { useState, useEffect, useMemo } from "react";
 import { Portrait } from "@/shared/components/Portrait.jsx";
 import {
@@ -48,7 +49,7 @@ export function PersonEditor({
     fail({ id, message });
     const control = form.current.querySelector(
       id === "birth"
-        ? ".birth input, .birth select[aria-label=Day]"
+        ? "fieldset[name=birth] input, fieldset[name=birth] select[aria-label=Day]"
         : "[name=" + id + "]",
     );
     if (control) {
@@ -130,7 +131,7 @@ export function PersonEditor({
         close();
       }}
       aria-labelledby="panel-title"
-      className="shade"
+      className={`shade ${styles.editor}`}
       onMouseDown={(e) => {
         if (e.target !== e.currentTarget) return;
         const box = e.currentTarget.getBoundingClientRect();
@@ -198,13 +199,13 @@ export function PersonEditor({
             <X />
           </button>
         </div>
-        <div className="row profile">
+        <div className={`row ${styles.profile}`}>
           <Portrait p={p} />
           <label className="outline">
             <Camera /> Upload photo
             <input
               name="photo"
-              className="photoFile"
+              className={styles.photoFile}
               type="file"
               accept="image/*,.heic,.heif,image/heic,image/heif"
               disabled={uploading}
@@ -230,7 +231,7 @@ export function PersonEditor({
         {editing && (
           <button
             type="button"
-            className="outline viewFamily"
+            className={`outline ${styles.viewFamily}`}
             onClick={() => {
               if (
                 !dirty.current ||
@@ -251,13 +252,13 @@ export function PersonEditor({
           ))}
         </div>
         {feedback("first") || (
-          <small className="hint">
+          <small className={styles.hint}>
             One name is enough. You can use a nickname.
           </small>
         )}
         <BirthInput value={birth} onChange={updateBirth} />
         {feedback("birth")}
-        <fieldset className="sexToggle">
+        <fieldset className={styles.sexToggle}>
           <legend>
             Sex
             {!editing && p.sex === "Male" && <small> · Male by default</small>}
@@ -330,7 +331,9 @@ export function PersonEditor({
               />
             </label>
             {husband?.last && (
-              <small className="hint">Married surname · {husband.last}</small>
+              <small className={styles.hint}>
+                Married surname · {husband.last}
+              </small>
             )}
           </>
         )}
@@ -347,7 +350,7 @@ export function PersonEditor({
         {feedback("parent")}
         <details open={!!p.deceased}>
           <summary>Life and heritage</summary>
-          <label className="check">
+          <label className={styles.check}>
             <input
               type="checkbox"
               checked={!!p.deceased}
@@ -388,7 +391,7 @@ export function PersonEditor({
               <Trash2 /> Delete
             </button>
           )}
-          <button type="button" className="cancel" onClick={close}>
+          <button type="button" onClick={close}>
             Cancel
           </button>
           <button disabled={uploading} className="primary">

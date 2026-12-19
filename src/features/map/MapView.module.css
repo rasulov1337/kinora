@@ -1,0 +1,42 @@
+.mapArea {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.plot {
+  flex: 1;
+  min-height: 400px;
+  background: #d1e4f4;
+}
+.placing,
+.placing path {
+  cursor: crosshair;
+}
+.mapArea small {
+  padding: 10px;
+  font-size: 11px;
+}
+.mapArea a {
+  color: var(--accent);
+}
+.geography :global(.result) {
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 810px) {
+  .plot {
+    min-height: 35dvh;
+  }
+}
+.mapArea .plot {
+  background: #d1e4f4;
+}
+.plot :global(.leaflet-tooltip) {
+  color: #213955;
+  font:
+    700 12px "Manrope Variable",
+    sans-serif;
+}
+.geography aside {
+  scrollbar-gutter: stable;
+}

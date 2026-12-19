@@ -183,3 +183,141 @@ test("PDF and PNG export a single diagram with matching proportions", async ({
     2,
   );
 });
+
+test("ethnicity can be saved and cleared independently of tukhum", async ({
+  page,
+}) => {
+  const ethnicity = page.getByLabel("Ethnicity", { exact: true });
+  const clan = page.getByLabel("Tukhum (clan)", { exact: true });
+  async function editHeritage() {
+    await card(page, "Emma").click();
+    await expect(page.locator('input[name="ethnicity"]')).toBeVisible();
+  }
+  await editHeritage();
+  await clan.fill("Example");
+  await ethnicity.fill("  Avar, Kumyk  ");
+  await button(page, "Save changes").click();
+  await page.reload();
+  await editHeritage();
+  await expect(ethnicity).toHaveValue("Avar, Kumyk");
+  await ethnicity.fill("");
+  await button(page, "Save changes").click();
+  await editHeritage();
+  await expect(ethnicity).toHaveValue("");
+  await expect(clan).toHaveValue("Example");
+});
+
+test("saved ethnicities can be searched and selected individually", async ({
+  page,
+}) => {
+  const input = page.getByRole("combobox", { name: "Ethnicity" });
+  async function edit(first) {
+    await card(page, first).click();
+    await expect(page.locator('input[name="ethnicity"]')).toBeVisible();
+  }
+  await edit("Emma");
+  await input.fill("Avar, Kumyk, avar");
+  await button(page, "Save changes").click();
+  await edit("Noah");
+  await input.fill("va");
+  await expect(
+    page.getByRole("option", { name: "Avar", exact: true }),
+  ).toHaveCount(1);
+  await page.getByRole("option", { name: "Avar", exact: true }).click();
+  await expect(input).toHaveValue("Avar");
+  await input.fill("Avar, KUM");
+  await input.press("ArrowDown");
+  await input.press("Enter");
+  await expect(input).toHaveValue("Avar, Kumyk");
+  await button(page, "Save changes").click();
+});
+
+test("saving a profile preserves the selected relative, pan and zoom", async ({
+  page,
+}, info) => {
+  if (info.project.name === "phone")
+    await button(page, "People and family views").click();
+  const search = page
+    .getByRole("searchbox", { name: "Search people" })
+    .filter({ visible: true });
+  await search.fill("Emma");
+  await search.press("Enter");
+  const person = card(page, "Emma");
+  await expect(person).toBeInViewport({ ratio: 0.99 });
+  const zoom = page.locator("footer small");
+  const initial = await zoom.innerText();
+  await button(page, "Zoom out").click();
+  await expect(zoom).not.toHaveText(initial);
+  const before = await person.boundingBox();
+  const scale = await zoom.innerText();
+  await person.click();
+  await page.locator('input[name="first"]').fill("Jane");
+  await button(page, "Save changes").click();
+  await expect(card(page, "Jane")).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+  await expect(zoom).toHaveText(scale);
+  expect(await card(page, "Jane").boundingBox()).toEqual(before);
+  await button(page, "Undo").click();
+  await expect(person).toBeVisible();
+  await expect(zoom).toHaveText(scale);
+});
+
+for (const [field, initial, override, updated] of [
+  ["ethnicity", "Avar", "Kumyk", "Lak"],
+  ["tukhum", "First clan", "My clan", "Updated clan"],
+]) {
+  test(`clearing ${field} restores the father's live default`, async ({
+    page,
+  }) => {
+    const input = page.locator(`input[name="${field}"]`);
+    async function edit(first) {
+      await card(page, first).click();
+      await expect(input).toBeVisible();
+    }
+    async function save(value) {
+      await input.fill(value);
+      await button(page, "Save changes").click();
+    }
+    await edit("James");
+    await save(initial);
+    await edit("Emma");
+    await expect(input).toHaveValue("");
+    await expect(input).toHaveAttribute(
+      "placeholder",
+      initial + " (from father)",
+    );
+    await save(override);
+    await edit("James");
+    await save(updated);
+    await page.reload();
+    await edit("Emma");
+    await expect(input).toHaveValue(override);
+    await save("");
+    await edit("Emma");
+    await expect(input).toHaveValue("");
+    await expect(input).toHaveAttribute(
+      "placeholder",
+      updated + " (from father)",
+    );
+  });
+}
+
+test("life and heritage starts expanded and reopens for a date error", async ({
+  page,
+}) => {
+  await card(page, "Arthur").click();
+  const summary = page.getByText("Life and heritage", { exact: true });
+  const death = page.locator('input[name="death"]');
+  await expect(death).toBeVisible();
+  await death.fill("1900-01-01");
+  await summary.click();
+  await expect(death).toBeHidden();
+  await button(page, "Save changes").click();
+  await expect(death).toBeFocused();
+  await expect(death).toHaveAttribute("aria-invalid", "true");
+});

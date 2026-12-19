@@ -107,3 +107,48 @@ test("married surnames follow family changes without rewriting personal names", 
   family[2].maidenName = "West";
   assert.equal(displayProfiles(family)[2].maidenName, "West");
 });
+
+test("ethnicity follows the paternal line until explicitly overridden", () => {
+  const family = [
+    { ...people[0], sex: "Female", parents: ["2", "1"] },
+    { ...people[1], sex: "Male", parents: ["3"] },
+    { ...people[2], sex: "Female", ethnicity: "Kumyk" },
+    { ...people[3], sex: "Male", ethnicity: "Avar, Lak" },
+  ];
+  const ethnicity = () => displayProfiles(family)[0].ethnicity;
+  assert.equal(ethnicity(), "Avar, Lak");
+  assert.equal(family[0].ethnicity, undefined);
+  assert.equal(family[1].ethnicity, undefined);
+  family[1].ethnicity = "Lak";
+  assert.equal(ethnicity(), "Lak");
+  family[0].ethnicity = "Kumyk";
+  family[1].ethnicity = "Avar";
+  assert.equal(ethnicity(), "Kumyk");
+  family[0].ethnicity = " ";
+  assert.equal(ethnicity(), "Avar");
+  family[0].parents = ["2"];
+  assert.equal(ethnicity(), undefined);
+});
+
+test("tukhum follows the paternal line independently of ethnicity and marriage", () => {
+  const family = [
+    {
+      ...people[0],
+      sex: "Female",
+      parents: ["2", "1"],
+      husbandId: "4",
+      ethnicity: "Lak",
+    },
+    { ...people[1], sex: "Male", parents: ["3"], ethnicity: "Avar" },
+    { ...people[2], sex: "Female", tukhum: "Maternal" },
+    { ...people[3], sex: "Male", tukhum: "Paternal" },
+    { ...people[4], sex: "Male", parents: [], tukhum: "Spouse" },
+  ];
+  const child = () => displayProfiles(family)[0];
+  assert.equal(child().tukhum, "Paternal");
+  assert.equal(child().ethnicity, "Lak");
+  assert.equal(family[0].tukhum, undefined);
+  assert.equal(family[1].tukhum, undefined);
+  family[0].parents = ["2"];
+  assert.equal(child().tukhum, undefined);
+});

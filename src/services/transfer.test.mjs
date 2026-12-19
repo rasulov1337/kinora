@@ -203,3 +203,17 @@ test("imports reject malformed records before building the tree", () => {
     assert.throws(() => read(invalid), /Invalid|Missing|birth date/);
   }
 });
+
+test("ethnicity is optional, validated and excluded from private exports", async () => {
+  const family = {
+    title: "Family",
+    people: [{ ...people[0], ethnicity: "Аварка" }, people[1]],
+  };
+  const restored = restore(await backup(family));
+  assert.equal(restored.people[0].ethnicity, "Аварка");
+  assert.equal(restored.people[1].ethnicity, undefined);
+  assert.equal("ethnicity" in structureOnly(restored.people).people[0], false);
+  family.people[0].ethnicity = 123;
+  const invalid = await backup(family);
+  assert.throws(() => restore(invalid), /Ethnicity/);
+});

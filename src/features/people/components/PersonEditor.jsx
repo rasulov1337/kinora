@@ -5,6 +5,7 @@ import {
   decodePhoto,
   PhotoCrop,
 } from "@/features/people/components/PhotoCrop.jsx";
+import { EthnicityInput } from "./EthnicityInput.tsx";
 import { ParentPicker } from "@/features/people/components/ParentPicker.jsx";
 import { BirthInput } from "@/features/people/components/BirthInput.jsx";
 import { birthParts, birthValue, dateLabel } from "@/domain/people/dates.mts";
@@ -185,8 +186,11 @@ export function PersonEditor({
                 err.message,
               );
             }
-            if (next.tukhum?.trim()) next.tukhum = next.tukhum.trim();
-            else delete next.tukhum;
+            for (const key of ["tukhum", "ethnicity"]) {
+              const value = next[key]?.trim();
+              if (value) next[key] = value;
+              else delete next[key];
+            }
             save(next);
           } catch (err) {
             invalid("parent", err.message);
@@ -348,7 +352,7 @@ export function PersonEditor({
           />
         ))}
         {feedback("parent")}
-        <details open={!!p.deceased}>
+        <details open>
           <summary>Life and heritage</summary>
           <label className={styles.check}>
             <input
@@ -366,6 +370,21 @@ export function PersonEditor({
           </label>
           {Object.entries(fields).map(([key, label]) => {
             if (key === "maidenName") return null;
+            if (key === "ethnicity")
+              return (
+                <EthnicityInput
+                  key={key}
+                  people={people}
+                  inherited={father?.ethnicity}
+                  value={p.ethnicity ?? ""}
+                  onChange={(ethnicity) => {
+                    dirty.current = true;
+                    clearError();
+                    set({ ...p, ethnicity });
+                  }}
+                />
+              );
+            const inherited = key === "tukhum" ? father?.tukhum : undefined;
             if (key.startsWith("death") && !p.deceased) return null;
             return (
               <label key={key}>
@@ -375,6 +394,16 @@ export function PersonEditor({
                 ) : (
                   <input
                     name={key}
+                    placeholder={
+                      inherited ? inherited + " (from father)" : undefined
+                    }
+                    aria-description={
+                      inherited
+                        ? "Leave blank to inherit " +
+                          inherited +
+                          " from the father."
+                        : undefined
+                    }
                     type={key === "death" ? "date" : "text"}
                     {...field(key)}
                   />

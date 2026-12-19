@@ -33,21 +33,27 @@ export function automaticHusbands(people: Person[]) {
 export function displayProfiles(people: Person[]) {
   const index = new Map(people.map((p) => [p.id, p]));
   const husbands = automaticHusbands(people);
-  const resolved = new Map<string, string>();
   const fatherOf = (person: Person) =>
     person.parents
       .map((id) => index.get(id))
       .find((parent) => parent?.sex === "Male");
-  function surname(person: Person): string {
-    if (person.last.trim()) return person.last;
-    const cached = resolved.get(person.id);
-    if (cached !== undefined) return cached;
-    resolved.set(person.id, "");
-    const father = fatherOf(person);
-    const last = father ? surname(father) : "";
-    resolved.set(person.id, last);
-    return last;
+  function paternalField(field: "last" | "ethnicity" | "tukhum") {
+    const resolved = new Map<string, string>();
+    return function resolve(person: Person): string {
+      const explicit = person[field];
+      if (explicit?.trim()) return explicit;
+      const cached = resolved.get(person.id);
+      if (cached !== undefined) return cached;
+      resolved.set(person.id, "");
+      const father = fatherOf(person);
+      const value = father ? resolve(father) : "";
+      resolved.set(person.id, value);
+      return value;
+    };
   }
+  const surname = paternalField("last");
+  const ethnicityOf = paternalField("ethnicity");
+  const tukhumOf = paternalField("tukhum");
   return people.map((person) => {
     let last = surname(person);
     let maidenName;
@@ -66,7 +72,15 @@ export function displayProfiles(people: Person[]) {
         if (maidenName === last) maidenName = undefined;
       }
     }
-    if (last === person.last && maidenName === person.maidenName) return person;
-    return { ...person, last, maidenName };
+    const ethnicity = ethnicityOf(person) || undefined;
+    const tukhum = tukhumOf(person) || undefined;
+    if (
+      last === person.last &&
+      maidenName === person.maidenName &&
+      tukhum === person.tukhum &&
+      ethnicity === person.ethnicity
+    )
+      return person;
+    return { ...person, last, maidenName, ethnicity, tukhum };
   });
 }

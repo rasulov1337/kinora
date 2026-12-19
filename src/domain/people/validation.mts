@@ -2,6 +2,7 @@ import type { Profile } from "./person.mts";
 import { validateBirth, earliestBirth } from "./dates.mts";
 export const fields = {
   tukhum: "Tukhum (clan)",
+  ethnicity: "Ethnicity",
   residence: "Residence",
   birthplace: "Birthplace",
   maidenName: "Maiden name",

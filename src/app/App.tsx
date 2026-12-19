@@ -39,6 +39,11 @@ export function App() {
     open(null);
     notify(null);
   }
+  function replaceTree(next: Tree) {
+    if (!commit(next)) return false;
+    view.requestFit();
+    return true;
+  }
   const close = () => show(null);
   useEffect(() => {
     function escape(e: KeyboardEvent) {
@@ -67,7 +72,8 @@ export function App() {
         view={view.header}
         show={show}
         open={open}
-        commit={commit}
+        commit={replaceTree}
+        rename={(title) => commit({ ...tree, title })}
       />
       {view.bar && <FamilyViewBar {...view.bar} />}
       <FamilyTree {...view.canvas} />
@@ -95,7 +101,7 @@ export function App() {
         />
       )}
       {panel === "history" && (
-        <History tree={tree} commit={commit} close={close} />
+        <History tree={tree} commit={replaceTree} close={close} />
       )}
       {panel === "finder" && (
         <Finder

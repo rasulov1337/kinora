@@ -1,16 +1,11 @@
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useEffectEvent, useRef, useReducer } from "react";
 import { getNodesBounds, useReactFlow } from "@xyflow/react";
-import type { Person } from "@/domain/people/person.mts";
 import type { FamilyNode } from "../components/PersonNode.tsx";
 import type { XYPosition } from "@xyflow/react";
 import { W, H } from "../layout/layout.mts";
 
-export function useTreeViewport(
-  nodes: FamilyNode[],
-  visible: Person[],
-  route: object | null,
-  hidden: boolean,
-) {
+export function useTreeViewport(nodes: FamilyNode[]) {
+  const [fitRequest, requestFit] = useReducer((n: number) => n + 1, 0);
   const flow = useReactFlow();
   const canvas = useRef<HTMLElement>(null);
   function fit(animate = true) {
@@ -36,13 +31,17 @@ export function useTreeViewport(
       },
     );
   }
-  // Read current node bounds without resetting zoom when highlights change.
-  const fitOnResize = useEffectEvent(() => fit(false));
+  // A new observer fires immediately. Keep it mounted across profile edits.
+  const fitCurrentTree = useEffectEvent(() => fit(false));
   useEffect(() => {
-    const observer = new ResizeObserver(() => fitOnResize());
+    const observer = new ResizeObserver(() => fitCurrentTree());
     if (canvas.current) observer.observe(canvas.current);
     return () => observer.disconnect();
-  }, [visible, route, hidden]);
+  }, []);
+  const hasNodes = nodes.length > 0;
+  useEffect(() => {
+    if (hasNodes) fitCurrentTree();
+  }, [fitRequest, hasNodes]);
   function centerPerson(center: XYPosition) {
     if (!canvas.current) return;
     if (canvas.current.clientWidth > 760 && flow.getZoom() >= 0.65) {
@@ -58,5 +57,5 @@ export function useTreeViewport(
       }),
     );
   }
-  return { canvas, fit, centerPerson };
+  return { canvas, fit, centerPerson, requestFit };
 }

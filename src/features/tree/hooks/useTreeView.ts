@@ -80,6 +80,7 @@ export function useTreeView(
     focusPerson(null);
     mark(null);
     hide(!hidden);
+    requestFit();
   }
   const nodes = useMemo<FamilyNode[]>(
     () =>
@@ -125,12 +126,7 @@ export function useTreeView(
       focusId,
     ],
   );
-  const { canvas, fit, centerPerson } = useTreeViewport(
-    nodes,
-    visible,
-    route,
-    hidden,
-  );
+  const { canvas, fit, centerPerson, requestFit } = useTreeViewport(nodes);
   const [directory, setDirectory] = useState(false);
   const [term, filterPeople] = useState("");
 
@@ -141,6 +137,7 @@ export function useTreeView(
     mark(null);
     filterPeople("");
     setView(id ? { id, mode } : null);
+    requestFit();
   }
   function findPerson(p: Person) {
     if (root && view) return changeView(p.id, view.mode);
@@ -159,12 +156,17 @@ export function useTreeView(
 
   function afterSave(next: FamilyTree) {
     mark(null);
-    focusPerson(null);
-    if (view && !next.people.some((p) => p.id === view.id)) setView(null);
+    if (focusId && !next.people.some((p) => p.id === focusId))
+      focusPerson(null);
+    if (view && !next.people.some((p) => p.id === view.id)) {
+      setView(null);
+      requestFit();
+    }
   }
   function highlight(result: Route) {
     setView(null);
     mark(result);
+    requestFit();
   }
   return {
     profiles,
@@ -176,6 +178,7 @@ export function useTreeView(
     route,
     highlight,
     afterSave,
+    requestFit,
     clearRoute,
     header: {
       preview,

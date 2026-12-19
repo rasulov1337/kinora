@@ -1,0 +1,33 @@
+.field {
+  position: relative;
+}
+.field input {
+  width: 100%;
+  margin-top: 7px;
+  scroll-margin-block: 50px min(310px, 45dvh);
+}
+.list {
+  position: absolute;
+  z-index: 1;
+  inset: calc(100% + 5px) 0 auto;
+  max-height: min(220px, 30dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: var(--shadow);
+}
+.list [role="option"] {
+  padding: 12px;
+  cursor: pointer;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.list [role="option"]:hover,
+.list [aria-selected="true"] {
+  background: var(--hover);
+  color: var(--accent);
+}

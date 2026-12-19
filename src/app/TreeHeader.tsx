@@ -30,12 +30,14 @@ export function TreeHeader({
   show,
   open,
   commit,
+  rename,
 }: {
   tree: FamilyTree;
   view: TreeView["header"];
   show: (panel: "history" | "clear") => void;
   open: (p: Person) => void;
   commit: (tree: FamilyTree) => boolean;
+  rename: (title: string) => void;
 }) {
   const {
     preview,
@@ -155,7 +157,7 @@ export function TreeHeader({
               icon={Pencil}
               onClick={() => {
                 const t = prompt("Tree name", title)?.trim();
-                if (t) commit({ ...tree, title: t });
+                if (t) rename(t);
               }}
             />
           )}

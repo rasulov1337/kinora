@@ -1,7 +1,8 @@
-export function anniversaries(people, year) {
+import type { Person } from "./person.mts";
+export function anniversaries(people: Person[], year: number) {
   const events = [];
   for (const person of people) {
-    for (const type of ["birthday", "memorial"]) {
+    for (const type of ["birthday", "memorial"] as const) {
       const date =
         type === "birthday" ? person.date : person.deceased && person.death;
       if (!date) continue;
@@ -32,9 +33,18 @@ export function anniversaries(people, year) {
   );
 }
 
+export interface BirthParts {
+  mode:
+    "unknown" | "exact" | "birthday" | "month" | "year" | "around" | "range";
+  year: string;
+  month: string;
+  day: string;
+  end: string;
+}
+
 // Exact dates retain their original ISO representation. Partial dates never
 // acquire an invented day or year, even when used for sorting.
-export function birthParts(date) {
+export function birthParts(date: string): BirthParts {
   if (!date) return { mode: "unknown", year: "", month: "", day: "", end: "" };
   const [start, end = ""] = date.replace(/^~/, "").split("/");
   const [year, month = "", day = ""] = start.replace(/^--/, "-").split("-");
@@ -51,7 +61,7 @@ export function birthParts(date) {
             : "year";
   return { mode, year, month, day, end };
 }
-export function birthValue({ mode, year, month, day, end }) {
+export function birthValue({ mode, year, month, day, end }: BirthParts) {
   switch (mode) {
     case "exact":
       return year && month && day ? [year, month, day].join("-") : "";
@@ -69,7 +79,7 @@ export function birthValue({ mode, year, month, day, end }) {
       return "";
   }
 }
-export function validateBirth(date) {
+export function validateBirth(date: unknown): asserts date is string {
   if (date === "") return;
   if (
     typeof date !== "string" ||
@@ -88,11 +98,11 @@ export function validateBirth(date) {
   )
     throw Error("Enter a valid birth date.");
 }
-export function birthOrder(date) {
+export function birthOrder(date: string) {
   const { year, month, day } = birthParts(date);
   return [year || "9999", month || "13", day || "32"].join("-");
 }
-export function earliestBirth(date) {
+export function earliestBirth(date: string) {
   const { mode, year, month, day } = birthParts(date);
   if (!year || mode === "around") return "";
   return [year, month || "01", day || "01"].join("-");
@@ -100,7 +110,7 @@ export function earliestBirth(date) {
 export const monthNames = Array.from({ length: 12 }, (_, i) =>
   new Date(2000, i, 1).toLocaleString("en-US", { month: "long" }),
 );
-export function birthLabel(date) {
+export function birthLabel(date: string) {
   const { mode, year, month, day, end } = birthParts(date);
   const m = monthNames[Number(month) - 1]?.slice(0, 3);
   switch (mode) {
@@ -120,7 +130,7 @@ export function birthLabel(date) {
       return "Birth unknown";
   }
 }
-export function dateLabel(p) {
+export function dateLabel(p: Person) {
   if (!p.deceased) return birthLabel(p.date);
   const born = p.date
     ? birthParts(p.date).mode === "exact"

@@ -2,12 +2,19 @@ import styles from "./FamilyViewBar.module.css";
 import React from "react";
 import { X } from "lucide-react";
 
+import type { FamilyMode } from "@/domain/family/bloodline.mts";
 export function FamilyViewBar({
   view,
   hidden,
   changeView,
   showLabels,
   setShowLabels,
+}: {
+  view: { id: string; mode: FamilyMode };
+  hidden: boolean;
+  changeView: (id: string | null, mode?: FamilyMode) => void;
+  showLabels: boolean;
+  setShowLabels: (value: boolean) => void;
 }) {
   return (
     <div
@@ -20,7 +27,7 @@ export function FamilyViewBar({
       <select
         aria-label="View relatives"
         value={view.mode}
-        onChange={(e) => changeView(view.id, e.target.value)}
+        onChange={(e) => changeView(view.id, e.target.value as FamilyMode)}
       >
         <option>Bloodline</option>
         <option>Ancestors</option>

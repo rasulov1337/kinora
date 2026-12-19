@@ -1,7 +1,8 @@
-export function connection(people, from, to) {
+import type { Person } from "../people/person.mts";
+export function connection(people: Person[], from: string, to: string) {
   const index = new Map(people.map((p) => [p.id, p]));
   if (!index.has(from) || !index.has(to) || from === to) return null;
-  function walk(root, neighbors) {
+  function walk(root: string, neighbors: (id: string) => string[]) {
     const paths = new Map([[root, [root]]]);
     for (const [id, path] of paths) {
       for (const next of neighbors(id))
@@ -9,20 +10,23 @@ export function connection(people, from, to) {
     }
     return paths;
   }
-  const parents = (id) => index.get(id).parents;
+  const parents = (id: string) => index.get(id)!.parents;
   const a = walk(from, parents),
     b = walk(to, parents);
   const common = [...a.keys()]
     .filter((id) => b.has(id))
     .sort(
       (x, y) =>
-        a.get(x).length + b.get(x).length - a.get(y).length - b.get(y).length,
+        a.get(x)!.length +
+        b.get(x)!.length -
+        a.get(y)!.length -
+        b.get(y)!.length,
     )[0];
   if (!common) {
     const graph = new Map(people.map((p) => [p.id, [...p.parents]]));
     for (const p of people)
-      for (const parent of p.parents) graph.get(parent).push(p.id);
-    const path = walk(from, (id) => graph.get(id)).get(to);
+      for (const parent of p.parents) graph.get(parent)!.push(p.id);
+    const path = walk(from, (id) => graph.get(id)!).get(to);
     if (!path) return null;
     return {
       path,
@@ -34,19 +38,24 @@ export function connection(people, from, to) {
           : "Connected through family",
     };
   }
-  const path = a.get(common).concat(b.get(common).slice(0, -1).reverse());
-  const up = a.get(common).length - 1,
-    down = b.get(common).length - 1;
+  const path = a.get(common)!.concat(b.get(common)!.slice(0, -1).reverse());
+  const up = a.get(common)!.length - 1,
+    down = b.get(common)!.length - 1;
   return {
     path,
-    label: relationshipLabel(index.get(from), index.get(to), up, down),
+    label: relationshipLabel(index.get(from)!, index.get(to)!, up, down),
   };
 }
 
-export function relationshipLabel(from, to, up, down) {
-  const gender = (m, f, n) =>
+export function relationshipLabel(
+  from: Person,
+  to: Person,
+  up: number,
+  down: number,
+) {
+  const gender = (m: string, f: string, n: string) =>
     to.sex === "Male" ? m : to.sex === "Female" ? f : n;
-  const great = (n) =>
+  const great = (n: number) =>
     n > 4 ? n + "× great-" : "great-".repeat(Math.max(n, 0));
   let label;
   if (!up || !down)

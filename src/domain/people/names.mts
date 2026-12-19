@@ -1,4 +1,5 @@
-export function surnameLabel(person) {
+import type { Person } from "./person.mts";
+export function surnameLabel(person: Person) {
   return [
     person.last,
     person.sex === "Female" && person.maidenName && `[${person.maidenName}]`,
@@ -7,20 +8,21 @@ export function surnameLabel(person) {
     .join(" ");
 }
 
-export function displayName(person) {
+export function displayName(person: Person) {
   return [person.first, surnameLabel(person)].filter(Boolean).join(" ");
 }
 
 // A single male co-parent provides a default. Multiple co-parents require
 // an explicit choice. A null husbandId opts out of this default.
-export function automaticHusbands(people) {
+export function automaticHusbands(people: Person[]) {
   const men = new Set(people.filter((p) => p.sex === "Male").map((p) => p.id));
-  const husbands = new Map();
+  const husbands = new Map<string, string | null>();
   for (const { parents } of people) {
     if (parents.length !== 2) continue;
     const husband = parents.find((id) => men.has(id));
     if (!husband) continue;
     const partner = parents.find((id) => id !== husband);
+    if (!partner) continue;
     if (!husbands.has(partner)) husbands.set(partner, husband);
     else if (husbands.get(partner) !== husband) husbands.set(partner, null);
   }
@@ -28,17 +30,18 @@ export function automaticHusbands(people) {
 }
 
 // Resolve against the full tree before filtering out relatives in focused views.
-export function displayProfiles(people) {
+export function displayProfiles(people: Person[]) {
   const index = new Map(people.map((p) => [p.id, p]));
   const husbands = automaticHusbands(people);
-  const resolved = new Map();
-  const fatherOf = (person) =>
+  const resolved = new Map<string, string>();
+  const fatherOf = (person: Person) =>
     person.parents
       .map((id) => index.get(id))
       .find((parent) => parent?.sex === "Male");
-  function surname(person) {
+  function surname(person: Person): string {
     if (person.last.trim()) return person.last;
-    if (resolved.has(person.id)) return resolved.get(person.id);
+    const cached = resolved.get(person.id);
+    if (cached !== undefined) return cached;
     resolved.set(person.id, "");
     const father = fatherOf(person);
     const last = father ? surname(father) : "";
@@ -54,7 +57,7 @@ export function displayProfiles(people) {
         person.husbandId === undefined
           ? husbands.get(person.id)
           : person.husbandId;
-      const husband = index.get(husbandId);
+      const husband = husbandId ? index.get(husbandId) : undefined;
       const marriedName = husband?.sex === "Male" && surname(husband);
       if (marriedName) {
         const father = fatherOf(person);

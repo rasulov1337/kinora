@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test",
     "dev": "vite",
-    "build": "vite build"
+    "build": "npm run typecheck && vite build",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",
@@ -27,6 +28,9 @@
     "world-atlas": "^2.0.2"
   },
   "devDependencies": {
-    "all-the-cities": "^3.1.0"
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "all-the-cities": "^3.1.0",
+    "typescript": "5.9"
   }
 }

@@ -1,4 +1,5 @@
-import { validateBirth, earliestBirth } from "./dates.mjs";
+import type { Profile } from "./person.mts";
+import { validateBirth, earliestBirth } from "./dates.mts";
 export const fields = {
   tukhum: "Tukhum (clan)",
   residence: "Residence",
@@ -13,16 +14,20 @@ export const fields = {
   death: "Date of death",
   deathPlace: "Place of death",
 };
-export function profile(p) {
-  validateBirth(p.date);
-  const result = {};
-  for (const key of Object.keys(fields)) {
+export function profile(p: Record<string, unknown>) {
+  const date = p.date;
+  validateBirth(date);
+  const result: Profile = {};
+  for (const key of Object.keys(fields) as (keyof typeof fields)[]) {
     if (p[key] !== undefined && typeof p[key] !== "string")
       throw Error("Invalid " + fields[key]);
     if (p[key]) result[key] = p[key];
   }
-  for (const key of ["birthplace", "residence", "deathPlace"]) {
-    const point = p.pins?.[key];
+  for (const key of ["birthplace", "residence", "deathPlace"] as const) {
+    const point =
+      p.pins && typeof p.pins === "object" && key in p.pins
+        ? (p.pins as Record<string, unknown>)[key]
+        : undefined;
     if (!point || !p[key]) continue;
     if (
       !Array.isArray(point) ||
@@ -32,7 +37,7 @@ export function profile(p) {
       Math.abs(point[1]) > 180
     )
       throw Error("Invalid location pin.");
-    (result.pins ??= {})[key] = point;
+    (result.pins ??= {})[key] = [point[0], point[1]];
   }
   if (p.deceased === true) result.deceased = true;
   if (
@@ -41,8 +46,8 @@ export function profile(p) {
       !/^\d{4}-\d\d-\d\d$/.test(result.death) ||
       isNaN(Date.parse(result.death)) ||
       !new Date(result.death).toISOString().startsWith(result.death) ||
-      result.death < earliestBirth(p.date))
+      result.death < earliestBirth(date))
   )
     throw Error("Check the date of death. It cannot precede birth.");
-  return result;
+  return { date, ...result };
 }

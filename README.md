@@ -50,10 +50,11 @@ For a complete JSON export, exit any focused view and show personal details firs
 
 ## Development
 
-Kinora uses React, [React Flow](https://reactflow.dev/) and Vite. The tree and its visual exports share the [layout engine](src/features/tree/layout/layout.mjs).
+Kinora uses TypeScript, React, [React Flow](https://reactflow.dev/) and Vite. The tree and its visual exports share the [layout engine](src/features/tree/layout/layout.mts).
 
 ```sh
 npm test
+npm run typecheck
 npm run build
 npm exec -- vite preview
 ```

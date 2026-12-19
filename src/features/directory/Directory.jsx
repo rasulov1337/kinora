@@ -1,8 +1,8 @@
 import styles from "./Directory.module.css";
 import React from "react";
-import { Portrait } from "@/shared/components/Portrait.jsx";
-import { displayName as name } from "@/domain/people/names.mjs";
-import { dateLabel } from "@/domain/people/dates.mjs";
+import { Portrait } from "@/shared/components/Portrait.tsx";
+import { displayName as name } from "@/domain/people/names.mts";
+import { dateLabel } from "@/domain/people/dates.mts";
 import {
   CalendarDays,
   MapPinned,

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { anniversaries } from "./dates.mjs";
+import { anniversaries } from "./dates.mts";
 test("Calendar follows leap years, memorials and unknown dates", () => {
   const family = [
     { date: "1960-02-29", deceased: true, death: "2019-03-02" },

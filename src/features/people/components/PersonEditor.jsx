@@ -1,18 +1,18 @@
 import styles from "./PersonEditor.module.css";
 import React, { useState, useEffect, useMemo } from "react";
-import { Portrait } from "@/shared/components/Portrait.jsx";
+import { Portrait } from "@/shared/components/Portrait.tsx";
 import {
   decodePhoto,
   PhotoCrop,
 } from "@/features/people/components/PhotoCrop.jsx";
 import { ParentPicker } from "@/features/people/components/ParentPicker.jsx";
 import { BirthInput } from "@/features/people/components/BirthInput.jsx";
-import { birthParts, birthValue, dateLabel } from "@/domain/people/dates.mjs";
+import { birthParts, birthValue, dateLabel } from "@/domain/people/dates.mts";
 import {
   automaticHusbands,
   displayName as name,
-} from "@/domain/people/names.mjs";
-import { fields, profile } from "@/domain/people/validation.mjs";
+} from "@/domain/people/names.mts";
+import { fields, profile } from "@/domain/people/validation.mts";
 import { Camera, Network, Mars, Venus, Trash2, X } from "lucide-react";
 
 export function PersonEditor({

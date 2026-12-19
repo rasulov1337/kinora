@@ -1,5 +1,6 @@
-import { displayName } from "../people/names.mjs";
-import { birthParts } from "../people/dates.mjs";
+import type { Person } from "../people/person.mts";
+import { displayName } from "../people/names.mts";
+import { birthParts } from "../people/dates.mts";
 
 function normalize(s = "") {
   return s
@@ -11,22 +12,27 @@ function normalize(s = "") {
 }
 // Common paired endings in Latin and Cyrillic spellings. Only used
 // to rank suggestions, never to infer or save a relationship.
-function surname(s) {
+function surname(s?: string) {
   return normalize(s)
     .replace(/(ov|ev|in)a$/, "$1")
     .replace(/(ов|ев|ин)а$/, "$1");
 }
-export function parentOptions(people, child, other, query = "") {
-  const children = new Map();
+export function parentOptions(
+  people: Person[],
+  child: Person,
+  other?: string,
+  query = "",
+) {
+  const children = new Map<string, string[]>();
   for (const person of people)
     for (const id of person.parents) {
       if (!children.has(id)) children.set(id, []);
-      children.get(id).push(person.id);
+      children.get(id)!.push(person.id);
     }
   const excluded = new Set([child.id]);
   for (const id of excluded)
     for (const next of children.get(id) || []) excluded.add(next);
-  excluded.add(other);
+  if (other) excluded.add(other);
   const surnames = [child.last, child.maidenName].map(surname).filter(Boolean);
   const born = birthParts(child.date);
   const latest = Number(born.end || born.year);

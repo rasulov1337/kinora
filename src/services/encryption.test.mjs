@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { lock, unlock } from "./encryption.mjs";
+import { lock, unlock } from "./encryption.mts";
 
 test("encrypted export rejects wrong password and changes", async () => {
   const file = await lock("family", "example password");

@@ -1,8 +1,13 @@
+import type { Person } from "@/domain/people/person.mts";
 import React from "react";
 import { Camera } from "lucide-react";
-import { photoUrl } from "@/services/transfer.mjs";
+import { photoUrl } from "@/services/transfer.mts";
 
-export function Portrait({ p }) {
+export function Portrait({
+  p,
+}: {
+  p: Pick<Person, "first" | "last" | "photo">;
+}) {
   return p.photo ? (
     <img src={photoUrl(p.photo)} alt="" />
   ) : (

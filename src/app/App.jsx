@@ -5,24 +5,24 @@ import { X } from "lucide-react";
 import {
   displayName as name,
   displayProfiles,
-} from "@/domain/people/names.mjs";
-import { familyScope } from "@/domain/family/bloodline.mjs";
-import { clearInvalidHusbands, removePerson } from "@/domain/family/tree.mjs";
-import { snapshot } from "@/services/history.mjs";
-import { loadTree, saveTree } from "@/services/storage.mjs";
+} from "@/domain/people/names.mts";
+import { familyScope } from "@/domain/family/bloodline.mts";
+import { clearInvalidHusbands, removePerson } from "@/domain/family/tree.mts";
+import { snapshot } from "@/services/history.mts";
+import { loadTree, saveTree } from "@/services/storage.mts";
 import { TreeHeader } from "./TreeHeader.jsx";
 import { Directory } from "@/features/directory/Directory.jsx";
 import { PersonEditor } from "@/features/people/components/PersonEditor.jsx";
-import { FamilyTree } from "@/features/tree/components/FamilyTree.jsx";
-import { FamilyViewBar } from "@/features/tree/components/FamilyViewBar.jsx";
-import { ClearTreeDialog } from "@/features/tree/components/ClearTreeDialog.jsx";
-import { TreeControls } from "@/features/tree/components/TreeControls.jsx";
+import { FamilyTree } from "@/features/tree/components/FamilyTree.tsx";
+import { FamilyViewBar } from "@/features/tree/components/FamilyViewBar.tsx";
+import { ClearTreeDialog } from "@/features/tree/components/ClearTreeDialog.tsx";
+import { TreeControls } from "@/features/tree/components/TreeControls.tsx";
 import { useTreeViewport } from "@/features/tree/hooks/useTreeViewport.js";
-import { structureOnly } from "@/features/export/structure.mjs";
-import { layout, W, H } from "@/features/tree/layout/layout.mjs";
+import { structureOnly } from "@/features/export/structure.mts";
+import { layout, W, H } from "@/features/tree/layout/layout.mts";
 import { FamilyView } from "@/features/calendar/FamilyViews.jsx";
 import { History, Finder } from "@/features/backups/Archive.jsx";
-import { demoFamily } from "@/data/demoFamily.js";
+import { demoFamily } from "@/data/demoFamily.ts";
 
 export function App() {
   const [tree, setTree] = useState(() => loadTree() ?? demoFamily);

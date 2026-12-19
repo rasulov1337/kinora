@@ -1,6 +1,6 @@
 import styles from "./MapView.module.css";
 import viewStyles from "@/features/calendar/FamilyViews.module.css";
-import { displayName } from "@/domain/people/names.mjs";
+import { displayName } from "@/domain/people/names.mts";
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";

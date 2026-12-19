@@ -1,9 +1,55 @@
-import { displayName } from "../../../domain/people/names.mjs";
-import { birthOrder } from "../../../domain/people/dates.mjs";
-const byDate = (a, b) => birthOrder(a.date).localeCompare(birthOrder(b.date));
+import type { Person } from "../../../domain/people/person.mts";
+import { displayName } from "../../../domain/people/names.mts";
+import { birthOrder } from "../../../domain/people/dates.mts";
+
+interface Block {
+  members: Person[];
+  level: number;
+  inputs: { edge: Edge; shift: number; person?: Person }[];
+  outputs: Edge[];
+  width: number;
+  x: number;
+  y: number;
+  distance: number;
+}
+interface Family {
+  source: Block;
+  ids: string[];
+  children: Person[];
+  shift: number;
+}
+interface Target {
+  node: Block;
+  shift: number;
+  person?: Person;
+}
+interface Edge {
+  source: Block;
+  shift: number;
+  targets: Target[];
+  family: Family | null;
+  lane: number;
+  mid: number;
+  bridge?: number;
+}
+interface Rail {
+  left: number;
+  right: number;
+  y: number;
+  edge: Edge;
+}
+interface Stem {
+  x: number;
+  top: number;
+  bottom: number;
+  edge: Edge;
+}
+
+const byDate = (a: Person, b: Person) =>
+  birthOrder(a.date).localeCompare(birthOrder(b.date));
 export const W = 208,
   H = 176;
-export function layout(people, print = false) {
+export function layout(people: Person[], print = false) {
   const widthOfCard = print ? 232 : W,
     heightOfCard = print ? 104 : H,
     gap = print ? 52 : 40;
@@ -12,8 +58,8 @@ export function layout(people, print = false) {
   for (const {
     parents: [a, b],
   } of people) {
-    if (b && groups.get(a) !== groups.get(b)) {
-      const merged = groups.get(a).concat(groups.get(b));
+    if (b && groups.get(a)! !== groups.get(b)!) {
+      const merged = groups.get(a)!.concat(groups.get(b)!);
       merged.forEach((p) => groups.set(p.id, merged));
     }
   }
@@ -22,39 +68,39 @@ export function layout(people, print = false) {
   const blocks = [...new Set(groups.values())];
   const persons = new Map(people.map((p) => [p.id, p]));
   const generations = new Map(groups);
-  const children = new Map(people.map((p) => [p.id, []]));
-  const siblings = new Map();
+  const children = new Map<string, Person[]>(people.map((p) => [p.id, []]));
+  const siblings = new Map<string, Person[]>();
   for (const p of people) {
-    for (const id of p.parents) children.get(id).push(p);
+    for (const id of p.parents) children.get(id)!.push(p);
     if (p.parents.length) {
       const key = [...p.parents].sort().join(",");
       if (!siblings.has(key)) siblings.set(key, []);
-      siblings.get(key).push(p);
+      siblings.get(key)!.push(p);
     }
   }
 
-  function reaches(group, target) {
+  function reaches(group: Person[], target: Person[]) {
     const pending = [group];
-    const visited = new Set();
+    const visited = new Set<Person[]>();
     while (pending.length) {
-      const current = pending.pop();
+      const current = pending.pop()!;
       if (current === target) return true;
       if (visited.has(current)) continue;
       visited.add(current);
       for (const p of current)
-        for (const child of children.get(p.id))
-          pending.push(generations.get(child.id));
+        for (const child of children.get(p.id)!)
+          pending.push(generations.get(child.id)!);
     }
     return false;
   }
   // Try full sibling sets before half siblings. In a family where these
   // constraints conflict, a parent must still precede their child.
   for (const family of [...siblings.values(), ...children.values()]) {
-    const representatives = [];
+    const representatives: string[] = [];
     for (const p of family) {
-      const group = generations.get(p.id);
+      const group = generations.get(p.id)!;
       const peer = representatives.find((id) => {
-        const other = generations.get(id);
+        const other = generations.get(id)!;
         return (
           group === other || (!reaches(group, other) && !reaches(other, group))
         );
@@ -62,7 +108,7 @@ export function layout(people, print = false) {
       if (peer === undefined) {
         representatives.push(p.id);
       } else {
-        const other = generations.get(peer);
+        const other = generations.get(peer)!;
         if (group === other) continue;
         const merged = other.concat(group);
         for (const person of merged) generations.set(person.id, merged);
@@ -70,15 +116,15 @@ export function layout(people, print = false) {
     }
   }
 
-  const levels = new Map();
-  function depth(group) {
-    if (levels.has(group)) return levels.get(group);
+  const levels = new Map<Person[], number>();
+  function depth(group: Person[]): number {
+    if (levels.has(group)) return levels.get(group)!;
     levels.set(group, -1);
     const level = Math.max(
       0,
       ...group.flatMap((p) =>
         p.parents.map((id) => {
-          const d = depth(generations.get(id));
+          const d = depth(generations.get(id)!);
           if (d < 0)
             throw Error(
               "Check the parents. These relationships would create a generation loop.",
@@ -96,22 +142,24 @@ export function layout(people, print = false) {
   // just above their earliest known child, without moving recorded descendants.
   for (const group of generationGroups) {
     if (depth(group) !== 0) continue;
-    const offspring = group.flatMap((p) => children.get(p.id));
+    const offspring = group.flatMap((p) => children.get(p.id)!);
     if (offspring.length)
       levels.set(
         group,
-        Math.min(...offspring.map((p) => depth(generations.get(p.id)))) - 1,
+        Math.min(...offspring.map((p) => depth(generations.get(p.id)!))) - 1,
       );
   }
 
   // Add one narrow routing slot in each skipped generation. The vertical
   // section belongs in the row packing just like a visible person.
-  const rows = [],
-    nodes = new Map(),
-    families = new Map();
+  const rows: Block[][] = [],
+    nodes = new Map<string, Block>(),
+    families = new Map<string, Family>();
   const step = widthOfCard + gap;
-  function addNode(level, members) {
-    const node = {
+  function addNode(level: number, members: Person[]) {
+    const node: Block = {
+      y: 0,
+      distance: 0,
       members,
       level,
       inputs: [],
@@ -139,18 +187,18 @@ export function layout(people, print = false) {
       if (center)
         ordered.splice(1, 0, ...ordered.splice(ordered.indexOf(center), 1));
     }
-    addNode(depth(generations.get(block[0].id)), ordered);
+    addNode(depth(generations.get(block[0].id)!), ordered);
   }
-  const offset = (node, id) =>
+  const offset = (node: Block, id: string) =>
     id == null
       ? 0
-      : (node.members.indexOf(persons.get(id)) -
+      : (node.members.indexOf(persons.get(id)!) -
           (node.members.length - 1) / 2) *
         step;
   for (const p of people) {
     if (!p.parents.length) continue;
     const key = [...p.parents].sort().join(",");
-    const source = nodes.get(p.parents[0]);
+    const source = nodes.get(p.parents[0])!;
     if (!families.has(key))
       families.set(key, {
         source,
@@ -160,11 +208,16 @@ export function layout(people, print = false) {
           p.parents.reduce((v, id) => v + offset(source, id), 0) /
           p.parents.length,
       });
-    families.get(key).children.push(p);
+    families.get(key)!.children.push(p);
   }
-  const edges = [];
-  function connect(source, shift, targets, family) {
-    const edge = { source, shift, targets, family };
+  const edges: Edge[] = [];
+  function connect(
+    source: Block,
+    shift: number,
+    targets: Target[],
+    family: Family | null,
+  ) {
+    const edge: Edge = { lane: 0, mid: 0, source, shift, targets, family };
     source.outputs.push(edge);
     for (const target of targets)
       target.node.inputs.push({
@@ -177,33 +230,33 @@ export function layout(people, print = false) {
   for (const family of families.values()) {
     let { source, shift } = family;
     const children = family.children.sort(byDate);
-    const last = Math.max(...children.map((p) => nodes.get(p.id).level));
+    const last = Math.max(...children.map((p) => nodes.get(p.id)!.level));
     for (let level = source.level + 1; level <= last; level++) {
-      const targets = children
-        .filter((p) => nodes.get(p.id).level === level)
+      const targets: Target[] = children
+        .filter((p) => nodes.get(p.id)!.level === level)
         .map((person) => {
-          const node = nodes.get(person.id);
+          const node = nodes.get(person.id)!;
           return { person, node, shift: offset(node, person.id) };
         });
       const slot = level < last ? addNode(level, []) : null;
       if (slot) targets.push({ node: slot, shift: 0 });
       connect(source, shift, targets, source === family.source ? family : null);
-      source = slot;
+      if (slot) source = slot;
       shift = 0;
     }
   }
 
-  const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
-  const anchor = (edge) => edge.source.x + edge.shift;
-  const center = (edge) => {
+  const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  const anchor = (edge: Edge) => edge.source.x + edge.shift;
+  const center = (edge: Edge) => {
     const xs = edge.targets.map((t) => t.node.x + t.shift);
     return (Math.min(...xs) + Math.max(...xs)) / 2;
   };
   // Find the nearest non-overlapping positions by pooling adjacent blocks
   // whose desired centers would collide. This moves a whole crowded branch
   // together instead of snapping every family back to a uniform grid.
-  function pack(row, ideal) {
-    const pools = [];
+  function pack(row: Block[], ideal: (node: Block) => number) {
+    const pools: { start: number; sum: number; n: number }[] = [];
     let distance = 0;
     row.forEach((node, i) => {
       if (i) distance += (row[i - 1].width + node.width) / 2 + gap + 22;
@@ -211,9 +264,9 @@ export function layout(people, print = false) {
       let pool = { start: i, sum: ideal(node) - distance, n: 1 };
       while (
         pools.length &&
-        pools.at(-1).sum / pools.at(-1).n > pool.sum / pool.n
+        pools.at(-1)!.sum / pools.at(-1)!.n > pool.sum / pool.n
       ) {
-        const prev = pools.pop();
+        const prev = pools.pop()!;
         pool = {
           start: prev.start,
           sum: prev.sum + pool.sum,
@@ -226,9 +279,9 @@ export function layout(people, print = false) {
       for (let i = start; i < start + n; i++)
         row[i].x = row[i].distance + sum / n;
   }
-  const parentGoal = (node) =>
+  const parentGoal = (node: Block) =>
     mean(node.inputs.map((i) => anchor(i.edge) - i.shift));
-  const childGoal = (node) =>
+  const childGoal = (node: Block) =>
     mean(node.outputs.map((e) => center(e) - e.shift));
   // When partners both have recorded ancestors, keep the larger sibling
   // set intact. Use the other ancestry to orient the pair left-to-right.
@@ -236,8 +289,8 @@ export function layout(people, print = false) {
     for (const node of row) {
       node.inputs.sort((a, b) => b.edge.targets.length - a.edge.targets.length);
     }
-  const keyPerson = (node) => node.inputs[0]?.person || node.members[0];
-  const chronological = (a, b) =>
+  const keyPerson = (node: Block) => node.inputs[0]?.person || node.members[0];
+  const chronological = (a: Block, b: Block) =>
     keyPerson(a) && keyPerson(b) ? byDate(keyPerson(a), keyPerson(b)) : 0;
   for (const row of rows) {
     row.sort(chronological);
@@ -246,7 +299,7 @@ export function layout(people, print = false) {
   // Use child order to order ancestral families, then keep sibling blocks
   // together by parent position. Partner ages never decide sibling order.
   for (const row of [...rows].reverse()) {
-    const goal = (n) => (n.outputs.length ? childGoal(n) : n.x);
+    const goal = (n: Block) => (n.outputs.length ? childGoal(n) : n.x);
     row.sort((a, b) => goal(a) - goal(b));
     pack(row, goal);
   }
@@ -263,15 +316,16 @@ export function layout(people, print = false) {
       node.members.reverse();
       for (const input of node.inputs) {
         input.shift *= -1;
-        input.edge.targets.find((t) => t.person === input.person).shift =
+        input.edge.targets.find((t) => t.person === input.person)!.shift =
           input.shift;
       }
       for (const edge of node.outputs) edge.shift *= -1;
     }
-    const order = (n) => (n.inputs.length ? anchor(n.inputs[0].edge) : n.x);
+    const order = (n: Block) =>
+      n.inputs.length ? anchor(n.inputs[0].edge) : n.x;
     // For equal or missing dates, place a couple at the edge nearest
     // the other partner's family, rather than threading a link through siblings.
-    const secondary = (n) =>
+    const secondary = (n: Block) =>
       n.inputs[1] ? anchor(n.inputs[1].edge) : order(n);
     row.sort(
       (a, b) =>
@@ -283,7 +337,7 @@ export function layout(people, print = false) {
   }
   // Give skipped-generation links a chance to move toward their destination.
   // Visible blocks keep their established order when a routing slot moves.
-  function routeCost(row) {
+  function routeCost(row: Block[]) {
     const routes = row.flatMap((node) => [
       ...node.inputs.map(({ edge, shift }) => [
         anchor(edge),
@@ -315,9 +369,10 @@ export function layout(people, print = false) {
   }
   for (const row of [...rows].reverse()) {
     if (row.every((node) => node.members.length)) continue;
-    const previous = row.map((node) => [node, node.x]);
+    const previous = row.map((node) => [node, node.x] as const);
     const before = routeCost(row);
-    const goal = (node) => (node.members.length ? node.x : childGoal(node));
+    const goal = (node: Block) =>
+      node.members.length ? node.x : childGoal(node);
     row.sort((a, b) => goal(a) - goal(b));
     pack(row, goal);
     if (routeCost(row) > before) {
@@ -338,12 +393,12 @@ export function layout(people, print = false) {
 
   // Allocate separate horizontal tracks only where two families' spans
   // overlap. Leave space under the row for non-adjacent co-parents.
-  const pos = {},
-    links = [],
-    junctions = [];
+  const pos: Record<string, { x: number; y: number }> = {},
+    links: string[] = [],
+    junctions: { x: number; y: number; children: string[] }[] = [];
   let y = 0;
   for (const row of rows) {
-    const tracks = [];
+    const tracks: [number, number][][] = [];
     let bridges = 0;
     for (const node of row) {
       node.y = y;
@@ -383,16 +438,16 @@ export function layout(people, print = false) {
   }
   // A family has one rail with a stem for each child. At a crossing,
   // break the horizontal rail briefly so it cannot look like a branch.
-  const railsByRow = rows.map(() => []),
-    stemsByRow = rows.map(() => []);
+  const railsByRow: Rail[][] = rows.map(() => []),
+    stemsByRow: Stem[][] = rows.map(() => []);
   for (const edge of edges) {
     const { source, family, mid } = edge;
     const rails = railsByRow[source.level];
     const stems = stemsByRow[source.level];
-    const rail = (left, right, y) => {
+    const rail = (left: number, right: number, y: number) => {
       if (right > left) rails.push({ left, right, y, edge });
     };
-    const stem = (x, top, bottom) => {
+    const stem = (x: number, top: number, bottom: number) => {
       if (bottom > top) stems.push({ x, top, bottom, edge });
     };
     const x = anchor(edge);

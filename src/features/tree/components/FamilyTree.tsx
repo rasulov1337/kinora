@@ -2,9 +2,11 @@ import styles from "./FamilyTree.module.css";
 import React from "react";
 import { ReactFlow, useViewport } from "@xyflow/react";
 import { TreeDeciduous } from "lucide-react";
-import { PersonNode } from "./PersonNode.jsx";
-import { TreeConnections } from "./TreeConnections.jsx";
+import { PersonNode } from "./PersonNode.tsx";
+import { TreeConnections } from "./TreeConnections.tsx";
 
+import type { FamilyNode } from "./PersonNode.tsx";
+import type { Connections } from "./TreeConnections.tsx";
 const nodeTypes = { person: PersonNode };
 
 export function FamilyTree({
@@ -14,6 +16,10 @@ export function FamilyTree({
   junctions,
   hidden,
   focusPerson,
+}: Connections & {
+  canvas: React.Ref<HTMLElement>;
+  nodes: FamilyNode[];
+  focusPerson: (id: string | null) => void;
 }) {
   const { zoom } = useViewport();
   return (
@@ -27,10 +33,10 @@ export function FamilyTree({
         .filter(Boolean)
         .join(" ")}
     >
-      <ReactFlow
+      <ReactFlow<FamilyNode>
         style={{
           background: "var(--canvas)",
-          "--xy-background-color": "var(--canvas)",
+          ["--xy-background-color" as string]: "var(--canvas)",
         }}
         nodes={nodes}
         nodeTypes={nodeTypes}

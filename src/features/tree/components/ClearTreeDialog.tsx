@@ -1,6 +1,12 @@
+import type { FamilyTree } from "@/domain/people/person.mts";
 import React from "react";
 
-export function ClearTreeDialog({ title, people, onCancel, onClear }) {
+export function ClearTreeDialog({
+  title,
+  people,
+  onCancel,
+  onClear,
+}: FamilyTree & { onClear: () => void; onCancel: () => void }) {
   return (
     <dialog
       className="clearDialog"

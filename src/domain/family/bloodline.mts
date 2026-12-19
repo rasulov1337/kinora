@@ -1,34 +1,37 @@
-import { relationshipLabel } from "./relationships.mjs";
+import type { Person } from "../people/person.mts";
+import { relationshipLabel } from "./relationships.mts";
 
-export function familyScope(people, root, mode) {
+export type FamilyMode = "Ancestors" | "Descendants" | "Bloodline";
+export function familyScope(people: Person[], root: Person, mode: FamilyMode) {
   const index = new Map(people.map((p) => [p.id, p]));
-  const children = new Map(people.map((p) => [p.id, []]));
+  const children = new Map<string, string[]>(people.map((p) => [p.id, []]));
   for (const p of people)
-    for (const id of p.parents) children.get(id).push(p.id);
+    for (const id of p.parents) children.get(id)!.push(p.id);
 
   // First walk up to every ancestor. From there we can only walk down.
   // Going back up through a child would include unrelated co-parents.
   const ancestors = new Map([[root.id, 0]]);
   if (mode !== "Descendants") {
     for (const [id, depth] of ancestors)
-      for (const parent of index.get(id).parents)
+      for (const parent of index.get(id)!.parents)
         if (!ancestors.has(parent)) ancestors.set(parent, depth + 1);
   }
   const labels = new Map([[root.id, "Focus"]]);
   for (const [id, up] of ancestors)
-    if (up) labels.set(id, relationshipLabel(root, index.get(id), up, 0));
+    if (up) labels.set(id, relationshipLabel(root, index.get(id)!, up, 0));
 
   if (mode !== "Ancestors") {
     const queue = Array.from(ancestors, ([id, up]) => ({ id, up, down: 0 }));
     const distance = new Map(ancestors);
     for (const { id, up, down } of queue) {
-      for (const child of children.get(id)) {
+      for (const child of children.get(id)!) {
         const length = up + down + 1;
-        if (ancestors.has(child) || distance.get(child) <= length) continue;
+        if (ancestors.has(child) || (distance.get(child) ?? Infinity) <= length)
+          continue;
         distance.set(child, length);
         labels.set(
           child,
-          relationshipLabel(root, index.get(child), up, down + 1),
+          relationshipLabel(root, index.get(child)!, up, down + 1),
         );
         queue.push({ id: child, up, down: down + 1 });
       }

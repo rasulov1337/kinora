@@ -1,12 +1,12 @@
 import styles from "./Archive.module.css";
-import { displayName as name } from "@/domain/people/names.mjs";
-import { birthLabel } from "@/domain/people/dates.mjs";
+import { displayName as name } from "@/domain/people/names.mts";
+import { birthLabel } from "@/domain/people/dates.mts";
 import React, { useState, useEffect } from "react";
 import { X, ArrowDown, LockKeyhole } from "lucide-react";
-import { connection } from "@/domain/family/relationships.mjs";
-import { versions, eraseHistory } from "@/services/history.mjs";
-import { lock, unlock } from "@/services/encryption.mjs";
-import { backup, restore, photoUrl } from "@/services/transfer.mjs";
+import { connection } from "@/domain/family/relationships.mts";
+import { versions, eraseHistory } from "@/services/history.mts";
+import { lock, unlock } from "@/services/encryption.mts";
+import { backup, restore, photoUrl } from "@/services/transfer.mts";
 
 function Panel({ title, close, children }) {
   return (

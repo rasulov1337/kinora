@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { getNodesBounds, useReactFlow } from "@xyflow/react";
-import { W, H } from "../layout/layout.mjs";
+import { W, H } from "../layout/layout.mts";
 
 export function useTreeViewport(nodes, visible, route, hidden) {
   const flow = useReactFlow();

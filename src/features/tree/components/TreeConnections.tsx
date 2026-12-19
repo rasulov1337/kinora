@@ -2,7 +2,17 @@ import styles from "./FamilyTree.module.css";
 import React from "react";
 import { ViewportPortal } from "@xyflow/react";
 
-export function TreeConnections({ links, junctions, hidden, zoom }) {
+import type { layout } from "../layout/layout.mts";
+export type Connections = Pick<
+  ReturnType<typeof layout>,
+  "links" | "junctions"
+> & { hidden: boolean };
+export function TreeConnections({
+  links,
+  junctions,
+  hidden,
+  zoom,
+}: Connections & { zoom: number }) {
   return (
     <ViewportPortal>
       <svg

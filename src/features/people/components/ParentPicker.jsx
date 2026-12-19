@@ -1,10 +1,10 @@
 import styles from "./ParentPicker.module.css";
-import { displayName } from "@/domain/people/names.mjs";
-import { photoUrl } from "@/services/transfer.mjs";
+import { displayName } from "@/domain/people/names.mts";
+import { photoUrl } from "@/services/transfer.mts";
 import React, { useId, useRef, useState, useEffect, useMemo } from "react";
 import { Search, X, Check } from "lucide-react";
-import { dateLabel } from "@/domain/people/dates.mjs";
-import { parentOptions } from "@/domain/family/parents.mjs";
+import { dateLabel } from "@/domain/people/dates.mts";
+import { parentOptions } from "@/domain/family/parents.mts";
 
 export function ParentPicker({ people, child, index, onSelect }) {
   const id = useId(),

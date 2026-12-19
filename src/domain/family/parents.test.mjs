@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parentOptions } from "./parents.mjs";
+import { parentOptions } from "./parents.mts";
 const people = [
   ["Amina", "Rasulova", "1998", []],
   ["Zaur", "Rasulov", "1960", []],
@@ -63,7 +63,7 @@ test("maiden names appear in searches and match parent surnames", () => {
   assert.equal(option.suggested, true);
 });
 
-import { displayProfiles } from "../people/names.mjs";
+import { displayProfiles } from "../people/names.mts";
 test("blank surnames follow the paternal line without changing stored names", () => {
   const family = [
     { ...people[0], sex: "Female", last: "", parents: ["2", "1"] },

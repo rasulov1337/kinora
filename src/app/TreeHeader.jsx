@@ -1,6 +1,6 @@
 import styles from "./TreeHeader.module.css";
-import { IconButton } from "@/shared/components/IconButton.jsx";
-import { dateLabel } from "@/domain/people/dates.mjs";
+import { IconButton } from "@/shared/components/IconButton.tsx";
+import { dateLabel } from "@/domain/people/dates.mts";
 import React, { useState } from "react";
 import {
   ChevronDown,
@@ -18,9 +18,9 @@ import {
   Upload,
   Users,
 } from "lucide-react";
-import { loadDarkMode, saveDarkMode } from "@/services/storage.mjs";
-import { layout } from "@/features/tree/layout/layout.mjs";
-import { backup, restore } from "@/services/transfer.mjs";
+import { loadDarkMode, saveDarkMode } from "@/services/storage.mts";
+import { layout } from "@/features/tree/layout/layout.mts";
+import { backup, restore } from "@/services/transfer.mts";
 
 export function TreeHeader({
   tree,

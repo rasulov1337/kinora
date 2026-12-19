@@ -1,21 +1,28 @@
+import type { Person } from "@/domain/people/person.mts";
 import styles from "./FamilyTree.module.css";
 import React from "react";
-import { Portrait } from "@/shared/components/Portrait.jsx";
-import { dateLabel } from "@/domain/people/dates.mjs";
-import { displayName as name } from "@/domain/people/names.mjs";
+import { Portrait } from "@/shared/components/Portrait.tsx";
+import { dateLabel } from "@/domain/people/dates.mts";
+import { displayName as name } from "@/domain/people/names.mts";
 import { Mars, Venus } from "lucide-react";
 
-export function PersonNode({ data: { p, open, number, label } }) {
-  if (number)
+import type { Node, NodeProps } from "@xyflow/react";
+export type FamilyNode = Node<
+  { number: number } | { p: Person; open: () => void; label?: string | false },
+  "person"
+>;
+export function PersonNode({ data }: NodeProps<FamilyNode>) {
+  if ("number" in data)
     return (
       <div
         className={styles.privateNode}
-        aria-label={"Person " + number}
+        aria-label={"Person " + data.number}
         role="img"
       >
-        <span>{number}</span>
+        <span>{data.number}</span>
       </div>
     );
+  const { p, open, label } = data;
   const Icon = p.sex === "Male" ? Mars : p.sex === "Female" ? Venus : null;
   return (
     <button
@@ -23,7 +30,7 @@ export function PersonNode({ data: { p, open, number, label } }) {
       aria-description={"Edit person, " + p.sex}
       title={"Edit " + name(p) + (label ? " · " + label : "")}
       className={`${styles.card} nodrag nopan ${styles[p.sex] || ""}`}
-      onClick={() => open(p)}
+      onClick={() => open()}
     >
       <Portrait p={p} />
       <span aria-hidden="true" className={styles.shortName}>

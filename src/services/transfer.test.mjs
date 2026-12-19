@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { familyScope } from "../domain/family/bloodline.mjs";
-import { restore, backup } from "./transfer.mjs";
+import { familyScope } from "../domain/family/bloodline.mts";
+import { restore, backup } from "./transfer.mts";
 import { cityIndex, locate } from "../features/map/places.mjs";
 import {
   anniversaries,
@@ -10,8 +10,8 @@ import {
   birthOrder,
   birthLabel,
   validateBirth,
-} from "../domain/people/dates.mjs";
-import { structureOnly } from "../features/export/structure.mjs";
+} from "../domain/people/dates.mts";
+import { structureOnly } from "../features/export/structure.mts";
 
 const people = [[], [], [0, 1], [0, 1], [2], [3], [5], []].map(
   (parents, i) => ({
@@ -186,4 +186,20 @@ test("husband selection survives backups and stays out of filtered exports", asy
   wife.husbandId = "missing";
   const invalid = await backup(family);
   assert.throws(() => restore(invalid), /husband/);
+});
+
+test("imports reject malformed records before building the tree", () => {
+  const read = (person) =>
+    restore(JSON.stringify({ version: 1, title: "Family", people: [person] }));
+  for (const invalid of [
+    null,
+    42,
+    { ...people[0], id: 1 },
+    { ...people[0], parents: [false] },
+    { ...people[0], sex: "Unknown" },
+    { ...people[0], date: 1999 },
+    { ...people[0], birthplace: "London", pins: { birthplace: ["51", 0] } },
+  ]) {
+    assert.throws(() => read(invalid), /Invalid|Missing|birth date/);
+  }
 });

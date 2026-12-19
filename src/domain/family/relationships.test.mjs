@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { connection } from "./relationships.mjs";
-import { familyScope } from "./bloodline.mjs";
+import { connection } from "./relationships.mts";
+import { familyScope } from "./bloodline.mts";
 
 const people = [[], [], [0, 1], [0, 1], [2], [3], [5], []].map(
   (parents, i) => ({

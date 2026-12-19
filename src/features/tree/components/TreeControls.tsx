@@ -1,10 +1,20 @@
 import styles from "./TreeControls.module.css";
 import React from "react";
-import { IconButton } from "@/shared/components/IconButton.jsx";
+import { IconButton } from "@/shared/components/IconButton.tsx";
 import { Maximize, Minus, Plus, Undo2, Redo2 } from "lucide-react";
 import { useReactFlow, useViewport } from "@xyflow/react";
 
-export function TreeControls({ hidden, undo, redo, home }) {
+export function TreeControls({
+  hidden,
+  undo,
+  redo,
+  home,
+}: {
+  hidden: boolean;
+  undo?: () => void;
+  redo?: () => void;
+  home: () => void;
+}) {
   const flow = useReactFlow();
   const { zoom } = useViewport();
   return (

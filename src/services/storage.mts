@@ -1,12 +1,13 @@
+import type { FamilyTree } from "../domain/people/person.mts";
 // Keep the original keys so existing browser profiles continue to load.
 const treeKey = "bloodline";
 const themeKey = "bloodline-theme";
 
-export function loadTree() {
+export function loadTree(): FamilyTree | null {
   return JSON.parse(localStorage.getItem(treeKey) || "null");
 }
 
-export function saveTree(tree) {
+export function saveTree(tree: FamilyTree) {
   localStorage.setItem(treeKey, JSON.stringify(tree));
 }
 
@@ -14,6 +15,6 @@ export function loadDarkMode() {
   return localStorage.getItem(themeKey) === "dark";
 }
 
-export function saveDarkMode(dark) {
+export function saveDarkMode(dark: boolean) {
   localStorage.setItem(themeKey, dark ? "dark" : "light");
 }

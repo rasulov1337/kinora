@@ -1,5 +1,5 @@
 const encode = new TextEncoder();
-async function key(password, salt) {
+async function key(password: string, salt: Uint8Array<ArrayBuffer>) {
   const material = await crypto.subtle.importKey(
     "raw",
     encode.encode(password),
@@ -15,7 +15,7 @@ async function key(password, salt) {
     ["encrypt", "decrypt"],
   );
 }
-export async function lock(text, password) {
+export async function lock(text: string, password: string) {
   const salt = crypto.getRandomValues(new Uint8Array(16)),
     iv = crypto.getRandomValues(new Uint8Array(12));
   const data = await crypto.subtle.encrypt(
@@ -25,7 +25,7 @@ export async function lock(text, password) {
   );
   return new Blob(["BL01", salt, iv, data]);
 }
-export async function unlock(file, password) {
+export async function unlock(file: Blob, password: string) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (new TextDecoder().decode(bytes.slice(0, 4)) !== "BL01")
     throw Error("Invalid backup format.");

@@ -1,4 +1,4 @@
-import { validateBirth, earliestBirth } from "./dates.mjs";
+import { validateBirth, earliestBirth } from "../domain/people/dates.mjs";
 export const fields = {
   tukhum: "Tukhum (clan)",
   residence: "Residence",

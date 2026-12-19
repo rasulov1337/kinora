@@ -41,8 +41,8 @@ test("encrypted export rejects wrong password and changes", async () => {
   await assert.rejects(unlock(file, "incorrect"));
   await assert.rejects(unlock(file.slice(0, -1), "example password"));
 });
-import { anniversaries } from "./dates.mjs";
-import { cityIndex, locate } from "./places.mjs";
+import { anniversaries } from "../domain/people/dates.mjs";
+import { cityIndex, locate } from "../features/map/places.mjs";
 test("Calendar follows leap years, memorials and unknown dates", () => {
   const family = [
     { date: "1960-02-29", deceased: true, death: "2019-03-02" },
@@ -81,7 +81,7 @@ import {
   birthOrder,
   birthLabel,
   validateBirth,
-} from "./dates.mjs";
+} from "../domain/people/dates.mjs";
 test("Partial birth dates retain their precision across edits and backups", async () => {
   const dates = [
     "1900-04-23",
@@ -136,7 +136,7 @@ test("One name is sufficient in an archive, but blank profiles are rejected", as
   assert.throws(() => restore(raw));
 });
 
-import { splitDateLine } from "./places.mjs";
+import { splitDateLine } from "../features/map/places.mjs";
 import { feature } from "topojson-client";
 import { createRequire } from "node:module";
 test("Russian mainland and Wrangel Island stop at both map edges", () => {
@@ -184,7 +184,7 @@ test("Tukhum is optional and preserved in family backups", async () => {
   assert.throws(() => restore(invalid), /Tukhum/);
 });
 
-import { structureOnly } from "./structure.mjs";
+import { structureOnly } from "../features/export/structure.mjs";
 test("Structure-only exports preserve links without private fields or original IDs", async () => {
   const family = [
     {

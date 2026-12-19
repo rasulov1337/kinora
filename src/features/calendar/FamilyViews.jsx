@@ -1,8 +1,8 @@
-import { displayName } from "./names.mjs";
+import { displayName } from "@/domain/people/names.mjs";
 import React, { useState, lazy, Suspense } from "react";
 import { X, ChevronLeft, ChevronRight, Cake, Flower2 } from "lucide-react";
-import { anniversaries } from "./dates.mjs";
-const MapView = lazy(() => import("./MapView.jsx"));
+import { anniversaries } from "@/domain/people/dates.mjs";
+const MapView = lazy(() => import("@/features/map/MapView.jsx"));
 const months = Array.from({ length: 12 }, (_, i) =>
   new Date(2024, i, 1).toLocaleString("en", { month: "long" }),
 );

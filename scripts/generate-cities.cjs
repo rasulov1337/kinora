@@ -8,4 +8,4 @@ const cities = require("all-the-cities")
     c.adminCode,
     ...c.loc.coordinates.reverse().map((x) => +x.toFixed(4)),
   ]);
-require("node:fs").writeFileSync("public/cities.json", JSON.stringify(cities));
+require("node:fs").writeFileSync("public/data/cities.json", JSON.stringify(cities));

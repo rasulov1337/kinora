@@ -1,5 +1,5 @@
-import { displayName } from "./names.mjs";
-import { birthOrder } from "./dates.mjs";
+import { displayName } from "../../../domain/people/names.mjs";
+import { birthOrder } from "../../../domain/people/dates.mjs";
 const byDate = (a, b) => birthOrder(a.date).localeCompare(birthOrder(b.date));
 export const W = 208,
   H = 176;

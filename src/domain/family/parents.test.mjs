@@ -63,7 +63,7 @@ test("maiden names appear in searches and match parent surnames", () => {
   assert.equal(option.suggested, true);
 });
 
-import { displayProfiles } from "./names.mjs";
+import { displayProfiles } from "../people/names.mjs";
 test("blank surnames follow the paternal line without changing stored names", () => {
   const family = [
     { ...people[0], sex: "Female", last: "", parents: ["2", "1"] },

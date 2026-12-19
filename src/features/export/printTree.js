@@ -1,5 +1,5 @@
-import { surnameLabel } from "./names.mjs";
-import { photoUrl } from "./transfer.mjs";
+import { surnameLabel } from "@/domain/people/names.mjs";
+import { photoUrl } from "@/services/transfer.mjs";
 // Render the model directly so viewport transforms and selection never affect a file.
 export async function printTree(
   format,

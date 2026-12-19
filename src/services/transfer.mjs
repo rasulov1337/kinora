@@ -2,7 +2,7 @@ import { profile } from "./heritage.mjs";
 const sample = /^\/[0-8]\.jpg$/;
 // Older trees and history entries store bundled portraits as /0.jpg, etc.
 export function photoUrl(photo) {
-  return sample.test(photo) ? "." + photo : photo;
+  return sample.test(photo) ? "./demo/portraits" + photo : photo;
 }
 
 async function embed(person) {

@@ -1,5 +1,5 @@
 import React from "react";
-import { birthParts, birthValue, monthNames } from "./dates.mjs";
+import { birthParts, birthValue, monthNames } from "@/domain/people/dates.mjs";
 export function BirthInput({ value, onChange }) {
   const { mode, year, month, day, end } = value;
   function bind(key) {

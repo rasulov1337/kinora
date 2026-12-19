@@ -1,5 +1,5 @@
-import { displayName as name } from "./names.mjs";
-import { birthLabel } from "./dates.mjs";
+import { displayName as name } from "@/domain/people/names.mjs";
+import { birthLabel } from "@/domain/people/dates.mjs";
 import React, { useState, useEffect } from "react";
 import { X, ArrowDown, LockKeyhole } from "lucide-react";
 import {
@@ -8,8 +8,8 @@ import {
   eraseHistory,
   lock,
   unlock,
-} from "./heritage.mjs";
-import { backup, restore, photoUrl } from "./transfer.mjs";
+} from "@/services/heritage.mjs";
+import { backup, restore, photoUrl } from "@/services/transfer.mjs";
 
 function Panel({ title, close, children }) {
   return (

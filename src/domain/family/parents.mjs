@@ -1,5 +1,5 @@
-import { displayName } from "./names.mjs";
-import { birthParts } from "./dates.mjs";
+import { displayName } from "../people/names.mjs";
+import { birthParts } from "../people/dates.mjs";
 
 function normalize(s = "") {
   return s

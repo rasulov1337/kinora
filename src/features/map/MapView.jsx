@@ -1,4 +1,4 @@
-import { displayName } from "./names.mjs";
+import { displayName } from "@/domain/people/names.mjs";
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -61,7 +61,7 @@ export default function MapView({ people, edit, savePin }) {
       });
   }
   useEffect(() => {
-    fetch("./cities.json")
+    fetch("./data/cities.json")
       .then((r) => r.json())
       .then((data) => load(cityIndex(data)))
       .catch(() => load(false));

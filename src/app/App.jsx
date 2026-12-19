@@ -2,23 +2,21 @@ import {
   automaticHusbands,
   displayName as name,
   displayProfiles,
-} from "./names.mjs";
-import { decodePhoto, PhotoCrop } from "./PhotoCrop.jsx";
-import { structureOnly } from "./structure.mjs";
-import { ParentPicker } from "./ParentPicker.jsx";
-import { layout, W, H } from "./layout.mjs";
-import { BirthInput } from "./BirthInput.jsx";
-import { birthParts, birthValue, dateLabel } from "./dates.mjs";
-import { FamilyView } from "./FamilyViews.jsx";
-import { History, Finder } from "./Archive.jsx";
-import { familyScope, fields, profile, snapshot } from "./heritage.mjs";
+} from "@/domain/people/names.mjs";
+import { decodePhoto, PhotoCrop } from "@/features/people/components/PhotoCrop.jsx";
+import { structureOnly } from "@/features/export/structure.mjs";
+import { ParentPicker } from "@/features/people/components/ParentPicker.jsx";
+import { layout, W, H } from "@/features/tree/layout/layout.mjs";
+import { BirthInput } from "@/features/people/components/BirthInput.jsx";
+import { birthParts, birthValue, dateLabel } from "@/domain/people/dates.mjs";
+import { FamilyView } from "@/features/calendar/FamilyViews.jsx";
+import { History, Finder } from "@/features/backups/Archive.jsx";
+import { familyScope, fields, profile, snapshot } from "@/services/heritage.mjs";
 import React, { useState, useEffect, useMemo } from "react";
-import { createRoot } from "react-dom/client";
 import {
   ReactFlow,
   getNodesBounds,
   ViewportPortal,
-  ReactFlowProvider,
   useReactFlow,
   useViewport,
 } from "@xyflow/react";
@@ -53,47 +51,9 @@ import {
   Undo2,
   Redo2,
 } from "lucide-react";
-import "@xyflow/react/dist/style.css";
-import "@fontsource-variable/manrope";
-import "./style.css";
-import { backup, restore, photoUrl } from "./transfer.mjs";
+import { demoFamily } from "@/data/demoFamily.js";
+import { backup, restore, photoUrl } from "@/services/transfer.mjs";
 
-const demo = {
-  title: "Bennett Family",
-  people: [
-    ["Arthur", "Bennett", "1942-04-12", "Male"],
-    ["Eleanor", "Bennett", "1945-09-23", "Female"],
-    ["James", "Bennett", "1968-03-15", "Male", ["0", "1"]],
-    ["Sarah", "Bennett", "1970-06-08", "Female"],
-    ["Olivia", "Carter", "1973-11-21", "Female", ["0", "1"]],
-    ["Daniel", "Carter", "1974-02-17", "Male"],
-    ["Emma", "Bennett", "1995-07-05", "Female", ["2", "3"]],
-    ["Noah", "Bennett", "1998-10-19", "Male", ["2", "3"]],
-    ["Ava", "Carter", "2001-05-14", "Female", ["4", "5"]],
-  ].map(([first, last, date, sex, parents = []], i) => ({
-    first,
-    last,
-    date,
-    sex,
-    parents,
-    id: String(i),
-    birthplace: [
-      "London, UK",
-      "Edinburgh, UK",
-      "London, UK",
-      "Paris, France",
-      "Manchester, UK",
-      "Dublin, Ireland",
-      "Toronto, Canada",
-      "Toronto, Canada",
-      "Boston, MA, USA",
-    ][i],
-    ...(i === 0
-      ? { deceased: true, death: "2018-08-17", deathPlace: "Bath, UK" }
-      : {}),
-    photo: "/" + i + ".jpg",
-  })),
-};
 function Portrait({ p }) {
   return p.photo ? (
     <img src={photoUrl(p.photo)} alt="" />
@@ -529,9 +489,9 @@ function Editor({ initial, people, close: dismiss, save, remove, viewFamily }) {
     </dialog>
   );
 }
-function App() {
+export function App() {
   const [tree, setTree] = useState(
-    () => JSON.parse(localStorage.bloodline || "null") || demo,
+    () => JSON.parse(localStorage.bloodline || "null") || demoFamily,
   );
   const [panel, show] = useState(null),
     [route, mark] = useState(null);
@@ -889,7 +849,7 @@ function App() {
         format === "json"
           ? new Blob([await backup(preview)], { type: "application/json" })
           : await (
-              await import("./printTree.js")
+              await import("@/features/export/printTree.js")
             ).printTree(
               format,
               hidden ? preview : { ...preview, people: visible },
@@ -1362,8 +1322,3 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")).render(
-  <ReactFlowProvider>
-    <App />
-  </ReactFlowProvider>,
-);

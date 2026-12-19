@@ -50,7 +50,7 @@ For a complete JSON export, exit any focused view and show personal details firs
 
 ## Development
 
-Kinora uses React, [React Flow](https://reactflow.dev/) and Vite. The tree and its visual exports share the [layout engine](layout.mjs).
+Kinora uses React, [React Flow](https://reactflow.dev/) and Vite. The tree and its visual exports share the [layout engine](src/features/tree/layout/layout.mjs).
 
 ```sh
 npm test
@@ -70,4 +70,4 @@ Each push to `main` runs the tests and builds the site before publishing `dist/`
 
 ### Map data
 
-Map boundaries come from [World Atlas](https://github.com/topojson/world-atlas). City search uses [GeoNames](https://www.geonames.org/) data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) via `all-the-cities`. Run `node cities.cjs` to regenerate `public/cities.json` with filtered cities and rounded coordinates.
+Map boundaries come from [World Atlas](https://github.com/topojson/world-atlas). City search uses [GeoNames](https://www.geonames.org/) data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) via `all-the-cities`. Run `node scripts/generate-cities.cjs` to regenerate `public/data/cities.json` with filtered cities and rounded coordinates.

@@ -33,7 +33,7 @@ Keep the Kinora name and the requested modern, cool workspace aesthetic.
 
 ## Evidence on Hand
 
-The Bennett family in `src.jsx` and portraits in `public/` are sample content. The examples exercise family relationships and life events. They do not establish facts about an actual family.
+The Bennett family in `src/data/demoFamily.js` and portraits in `public/demo/portraits/` are sample content. The examples exercise family relationships and life events. They do not establish facts about an actual family.
 
 ## Product Principles
 

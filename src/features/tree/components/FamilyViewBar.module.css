@@ -18,17 +18,10 @@
   width: auto;
   font-weight: 700;
 }
-.viewBar label {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: none;
-  cursor: pointer;
-}
-.viewBar input {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--accent);
+.viewBar button[role="switch"] {
+  margin-left: 0;
+  color: var(--ink);
+  font-size: 13px;
 }
 .viewBar button {
   margin-left: auto;
@@ -45,11 +38,11 @@
     padding: 9px 4px;
     gap: 2px;
   }
-  .viewBar label span,
+  .viewBar .prefix,
   .viewBar button svg {
     display: none;
   }
-  .viewBar label {
+  .viewBar button[role="switch"] {
     text-transform: capitalize;
   }
 }

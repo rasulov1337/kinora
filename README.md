@@ -44,7 +44,7 @@ Choose **Tree options → Clear tree** to remove the sample family, or **Tree op
 | Move editable records | **Export tree → JSON** | Unencrypted profiles, photos and links from the current view |
 | Print a tree | **Export tree → PDF** | A single-page diagram of the current view |
 | Share an image | **Export tree → PNG** | A high-resolution diagram of the current view |
-| Share only the structure | **Hide personal details**, then **Export tree** | Numbered people and their connections, with personal details removed |
+| Share only the structure | **Privacy mode**, then **Export tree** | Numbered people and their connections, with personal details removed |
 
 For a complete JSON export, exit any focused view and show personal details first. To restore an encrypted file, open **Backups → Restore an encrypted file** and enter its password. Older `.bloodline` backups are also supported.
 

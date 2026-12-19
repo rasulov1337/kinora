@@ -23,6 +23,7 @@ export function useTreeView(
   const [route, mark] = useState<Route | null>(null);
   const clearRoute = useCallback(() => mark(null), []);
   const [view, setView] = useState<View | null>(null);
+  const [showEthnicities, setShowEthnicities] = useState(false);
   const [showLabels, setShowLabels] = useState(true);
   const profiles = useMemo(() => displayProfiles(people), [people]);
   const displayed = useMemo(
@@ -82,6 +83,29 @@ export function useTreeView(
     hide(!hidden);
     requestFit();
   }
+  // Assign hues across the full tree so focused views keep the same colors.
+  const ethnicityLabels = useMemo(() => {
+    const labels = new Map<string, { text: string; hue: number }[]>();
+    if (!showEthnicities || hidden) return labels;
+    const hues = new Map<string, number>();
+    for (const person of profiles) {
+      if (!person.ethnicity) continue;
+      const parts = person.ethnicity
+        .split(",")
+        .map((value) => value.trim())
+        .filter(Boolean);
+      labels.set(
+        person.id,
+        parts.map((text) => {
+          const key = text.normalize().toLowerCase();
+          // Golden-angle spacing keeps successive colors visually distinct.
+          if (!hues.has(key)) hues.set(key, (255 + hues.size * 137.508) % 360);
+          return { text, hue: hues.get(key)! };
+        }),
+      );
+    }
+    return labels;
+  }, [profiles, showEthnicities, hidden]);
   const nodes = useMemo<FamilyNode[]>(
     () =>
       visible.map((p, i) => ({
@@ -93,7 +117,10 @@ export function useTreeView(
           : {
               p,
               open: () => open(originals.get(p.id)!),
-              label: showLabels && labels?.get(p.id),
+              ethnicities: ethnicityLabels.get(p.id),
+              label: showEthnicities
+                ? p.ethnicity || "Not specified"
+                : showLabels && labels?.get(p.id),
             },
         className:
           (root?.id === p.id ? treeStyles.viewRoot + " " : "") +
@@ -122,6 +149,8 @@ export function useTreeView(
       preview,
       root,
       showLabels,
+      showEthnicities,
+      ethnicityLabels,
       labels,
       focusId,
     ],
@@ -183,11 +212,13 @@ export function useTreeView(
     header: {
       preview,
       visible,
-      labels: showLabels ? labels : undefined,
+      labels: showLabels && !showEthnicities ? labels : undefined,
       count,
       focused: Boolean(root),
       hidden,
       togglePrivacy,
+      showEthnicities,
+      toggleEthnicities: () => setShowEthnicities((current) => !current),
       openDirectory: () => setDirectory(true),
     },
     directory: {
@@ -202,7 +233,16 @@ export function useTreeView(
     },
     bar:
       root && view
-        ? { view, hidden, changeView, showLabels, setShowLabels }
+        ? {
+            view,
+            hidden,
+            changeView,
+            showLabels: showLabels && !showEthnicities,
+            setShowLabels: (enabled: boolean) => {
+              if (enabled) setShowEthnicities(false);
+              setShowLabels(enabled);
+            },
+          }
         : null,
     canvas: { canvas, nodes, links, junctions, hidden, focusPerson },
   };

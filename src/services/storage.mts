@@ -18,3 +18,17 @@ export function loadDarkMode() {
 export function saveDarkMode(dark: boolean) {
   localStorage.setItem(themeKey, dark ? "dark" : "light");
 }
+
+const sidebarKey = "kinora-sidebar-collapsed";
+
+export function loadSidebarCollapsed() {
+  return localStorage.getItem(sidebarKey) === "true";
+}
+
+export function saveSidebarCollapsed(collapsed: boolean) {
+  try {
+    localStorage.setItem(sidebarKey, String(collapsed));
+  } catch {
+    // Keep the sidebar usable even when browser storage is full.
+  }
+}

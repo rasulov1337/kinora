@@ -384,9 +384,15 @@ header .tools > button {
 .structureMode {
   --rail: 0px;
 }
-.header :global(#formats) .privacyToggle[aria-pressed="true"] {
-  color: var(--accent);
-  background: var(--hover);
+.header :global(#moreTools) button[role="switch"] {
+  gap: 10px;
+}
+.header
+  :global(#moreTools)
+  button[role="switch"]
+  + button:not([role="switch"]) {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
 }
 .header :global(#formats) .privacyNote {
   max-width: 255px;
@@ -400,5 +406,29 @@ header .tools > button {
     grid-row: 1;
     justify-content: space-between;
     width: 100%;
+  }
+}
+.sidebarToggle {
+  display: none;
+}
+@media (min-width: 1001px) {
+  .sidebarToggle {
+    display: flex;
+    flex: none;
+    width: 40px;
+    height: 40px;
+  }
+  .sidebarToggle[aria-expanded="true"] {
+    position: absolute;
+    left: calc(var(--rail) - 56px);
+    top: 26px;
+    color: #d5e4e6;
+  }
+  .sidebarToggle[aria-expanded="true"]:hover {
+    background: #2a4b50;
+    color: #fafefe;
+  }
+  .sidebarToggle[aria-expanded="true"]:focus-visible {
+    outline-color: #abded6;
   }
 }

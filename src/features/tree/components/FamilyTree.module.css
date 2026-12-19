@@ -239,3 +239,7 @@
     font-size: 17px;
   }
 }
+
+.ethnicity {
+  color: light-dark(oklch(45% 0.14 var(--hue)), oklch(81% 0.12 var(--hue)));
+}

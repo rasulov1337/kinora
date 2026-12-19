@@ -108,7 +108,7 @@ test("married surnames follow family changes without rewriting personal names", 
   assert.equal(displayProfiles(family)[2].maidenName, "West");
 });
 
-test("ethnicity follows the paternal line until explicitly overridden", () => {
+test("ethnicity follows only the paternal line through blank generations", () => {
   const family = [
     { ...people[0], sex: "Female", parents: ["2", "1"] },
     { ...people[1], sex: "Male", parents: ["3"] },
@@ -116,7 +116,10 @@ test("ethnicity follows the paternal line until explicitly overridden", () => {
     { ...people[3], sex: "Male", ethnicity: "Avar, Lak" },
   ];
   const ethnicity = () => displayProfiles(family)[0].ethnicity;
+  assert.equal(displayProfiles(family)[1].ethnicity, "Avar, Lak");
   assert.equal(ethnicity(), "Avar, Lak");
+  family[3].ethnicity = "Kumyk, Lak";
+  assert.equal(ethnicity(), "Kumyk, Lak");
   assert.equal(family[0].ethnicity, undefined);
   assert.equal(family[1].ethnicity, undefined);
   family[1].ethnicity = "Lak";

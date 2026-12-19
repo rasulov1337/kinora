@@ -1,3 +1,4 @@
+import { ViewSwitch } from "@/shared/components/ViewSwitch.tsx";
 import type { TreeView } from "@/features/tree/hooks/useTreeView.ts";
 import type { FamilyTree, Person } from "@/domain/people/person.mts";
 import styles from "./TreeHeader.module.css";
@@ -6,16 +7,17 @@ import { dateLabel } from "@/domain/people/dates.mts";
 import React, { useState } from "react";
 import {
   ChevronDown,
+  Tags,
   Download,
-  Eye,
   EyeOff,
   History as HistoryIcon,
   Layers,
   Menu,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Pencil,
   Plus,
-  Sun,
   Trash2,
   Upload,
   Users,
@@ -31,7 +33,11 @@ export function TreeHeader({
   open,
   commit,
   rename,
+  collapsed,
+  toggleSidebar,
 }: {
+  collapsed: boolean;
+  toggleSidebar: () => void;
   tree: FamilyTree;
   view: TreeView["header"];
   show: (panel: "history" | "clear") => void;
@@ -47,8 +53,11 @@ export function TreeHeader({
     focused,
     hidden,
     togglePrivacy,
+    showEthnicities,
+    toggleEthnicities,
     openDirectory,
   } = view;
+  const sidebarLabel = collapsed ? "Show sidebar" : "Hide sidebar";
   const { title, people } = tree;
   const [dark, theme] = useState(loadDarkMode);
   React.useLayoutEffect(() => {
@@ -140,6 +149,18 @@ export function TreeHeader({
     >
       {!hidden && (
         <button
+          className={styles.sidebarToggle}
+          aria-expanded={!collapsed}
+          aria-controls="people-sidebar"
+          title={sidebarLabel}
+          aria-label={sidebarLabel}
+          onClick={toggleSidebar}
+        >
+          {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+        </button>
+      )}
+      {!hidden && (
+        <button
           className={styles.openIndex}
           aria-label="People and family views"
           onClick={() => openDirectory()}
@@ -176,10 +197,9 @@ export function TreeHeader({
       <div className={styles.tools}>
         {hidden ? (
           <>
-            <button className={styles.optionsButton} onClick={togglePrivacy}>
-              <Eye />
-              Show details
-            </button>
+            <ViewSwitch checked={hidden} onToggle={togglePrivacy}>
+              <EyeOff /> Privacy mode
+            </ViewSwitch>
             <button className="primary" popoverTarget="formats" disabled={busy}>
               <Download />
               Export tree
@@ -208,19 +228,28 @@ export function TreeHeader({
                   e.currentTarget.hidePopover();
               }}
             >
-              <button disabled={!people.length} onClick={togglePrivacy}>
-                <EyeOff />
-                Hide personal details
-              </button>
-              <button
-                onClick={() => {
+              <ViewSwitch
+                checked={showEthnicities}
+                onToggle={toggleEthnicities}
+              >
+                <Tags /> Show ethnicities
+              </ViewSwitch>
+              <ViewSwitch
+                checked={hidden}
+                onToggle={togglePrivacy}
+                disabled={!people.length}
+              >
+                <EyeOff /> Privacy mode
+              </ViewSwitch>
+              <ViewSwitch
+                checked={dark}
+                onToggle={() => {
                   theme(!dark);
                   saveDarkMode(!dark);
                 }}
               >
-                {dark ? <Sun /> : <Moon />}
-                {dark ? "Light mode" : "Dark mode"}
-              </button>
+                <Moon /> Dark mode
+              </ViewSwitch>
               <button onClick={() => show("history")}>
                 <HistoryIcon />
                 Backups
@@ -256,14 +285,9 @@ export function TreeHeader({
           </>
         )}
         <div popover="auto" id="formats" ref={formats}>
-          <button
-            className={styles.privacyToggle}
-            aria-pressed={hidden}
-            onClick={togglePrivacy}
-          >
-            <EyeOff />
-            {hidden ? "Structure only · On" : "Hide personal details"}
-          </button>
+          <ViewSwitch checked={hidden} onToggle={togglePrivacy}>
+            <EyeOff /> Privacy mode
+          </ViewSwitch>
           <p className={styles.privacyNote}>
             {hidden
               ? "Only numbered people and family connections will be exported."

@@ -8,7 +8,13 @@ import { Mars, Venus } from "lucide-react";
 
 import type { Node, NodeProps } from "@xyflow/react";
 export type FamilyNode = Node<
-  { number: number } | { p: Person; open: () => void; label?: string | false },
+  | { number: number }
+  | {
+      p: Person;
+      open: () => void;
+      label?: string | false;
+      ethnicities?: { text: string; hue: number }[];
+    },
   "person"
 >;
 export function PersonNode({ data }: NodeProps<FamilyNode>) {
@@ -22,7 +28,7 @@ export function PersonNode({ data }: NodeProps<FamilyNode>) {
         <span>{data.number}</span>
       </div>
     );
-  const { p, open, label } = data;
+  const { p, open, label, ethnicities } = data;
   const Icon = p.sex === "Male" ? Mars : p.sex === "Female" ? Venus : null;
   return (
     <button
@@ -42,7 +48,19 @@ export function PersonNode({ data }: NodeProps<FamilyNode>) {
           <span className={styles.maidenName}>[{p.maidenName}]</span>
         )}
         <small className={label ? styles.kinLabel : ""}>
-          {label || dateLabel(p)}
+          {ethnicities?.length
+            ? ethnicities.map(({ text, hue }, i) => (
+                <React.Fragment key={i}>
+                  {i > 0 && ", "}
+                  <span
+                    className={styles.ethnicity}
+                    style={{ "--hue": hue } as React.CSSProperties}
+                  >
+                    {text}
+                  </span>
+                </React.Fragment>
+              ))
+            : label || dateLabel(p)}
         </small>
       </span>
 

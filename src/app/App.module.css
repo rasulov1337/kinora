@@ -19,3 +19,6 @@
   pointer-events: none;
   font-size: 13px;
 }
+.collapsed {
+  --rail: 0px;
+}

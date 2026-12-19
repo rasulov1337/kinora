@@ -1,3 +1,4 @@
+import { ViewSwitch } from "@/shared/components/ViewSwitch.tsx";
 import styles from "./FamilyViewBar.module.css";
 import React from "react";
 import { X } from "lucide-react";
@@ -34,14 +35,14 @@ export function FamilyViewBar({
         <option>Descendants</option>
       </select>
       {!hidden && (
-        <label>
-          <input
-            type="checkbox"
-            checked={showLabels}
-            onChange={(e) => setShowLabels(e.target.checked)}
-          />{" "}
-          <span>Relationship </span>labels
-        </label>
+        <ViewSwitch
+          checked={showLabels}
+          onToggle={() => setShowLabels(!showLabels)}
+        >
+          <span>
+            <span className={styles.prefix}>Relationship </span>labels
+          </span>
+        </ViewSwitch>
       )}
       <button onClick={() => changeView(null)}>
         <X size={16} /> Exit view

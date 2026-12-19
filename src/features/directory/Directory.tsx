@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 export function Directory({
+  collapsed,
   visible,
   selectedId,
   directory,
@@ -25,6 +26,7 @@ export function Directory({
   home,
   show,
 }: TreeView["directory"] & {
+  collapsed: boolean;
   show: (panel: "finder" | "calendar" | "map") => void;
 }) {
   const filtered = visible
@@ -108,7 +110,9 @@ export function Directory({
   );
   return (
     <>
-      <aside className={styles.rail}>{directoryContent}</aside>
+      <aside id="people-sidebar" hidden={collapsed} className={styles.rail}>
+        {directoryContent}
+      </aside>
       {directory && (
         <dialog
           className={styles.drawer}

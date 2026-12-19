@@ -37,7 +37,7 @@ export function displayProfiles(people: Person[]) {
     person.parents
       .map((id) => index.get(id))
       .find((parent) => parent?.sex === "Male");
-  function paternalField(field: "last" | "ethnicity" | "tukhum") {
+  function paternalField(field: "last" | "tukhum" | "ethnicity") {
     const resolved = new Map<string, string>();
     return function resolve(person: Person): string {
       const explicit = person[field];
@@ -72,7 +72,7 @@ export function displayProfiles(people: Person[]) {
         if (maidenName === last) maidenName = undefined;
       }
     }
-    const ethnicity = ethnicityOf(person) || undefined;
+    const ethnicity = ethnicityOf(person).trim() || undefined;
     const tukhum = tukhumOf(person) || undefined;
     if (
       last === person.last &&

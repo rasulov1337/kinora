@@ -1,5 +1,9 @@
 import styles from "./App.module.css";
 import { useState, useEffect } from "react";
+import {
+  loadSidebarCollapsed,
+  saveSidebarCollapsed,
+} from "@/services/storage.mts";
 import { X } from "lucide-react";
 import type { FamilyTree as Tree, Person } from "@/domain/people/person.mts";
 import { displayName as name } from "@/domain/people/names.mts";
@@ -17,6 +21,11 @@ import { History, Finder } from "@/features/backups/Archive.jsx";
 
 type Panel = "clear" | "calendar" | "map" | "history" | "finder";
 export function App() {
+  const [collapsed, setCollapsed] = useState(loadSidebarCollapsed);
+  function toggleSidebar() {
+    setCollapsed(!collapsed);
+    saveSidebarCollapsed(!collapsed);
+  }
   const [panel, show] = useState<Panel | null>(null);
   const [edit, open] = useState<Person | null>(null);
   const [saved, notify] = useState<Person | null>(null);
@@ -65,11 +74,15 @@ export function App() {
     return () => clearTimeout(timer);
   }, [saved, hidden]);
   return (
-    <>
-      {!hidden && <Directory {...view.directory} show={show} />}
+    <div className={collapsed ? styles.collapsed : undefined}>
+      {!hidden && (
+        <Directory {...view.directory} collapsed={collapsed} show={show} />
+      )}
       <TreeHeader
         tree={tree}
         view={view.header}
+        collapsed={collapsed}
+        toggleSidebar={toggleSidebar}
         show={show}
         open={open}
         commit={replaceTree}
@@ -136,6 +149,6 @@ export function App() {
           }}
         />
       )}
-    </>
+    </div>
   );
 }

@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
 
 const button = (page, name) => page.getByRole("button", { name, exact: true });
+const viewSwitch = (page, name) =>
+  page.getByRole("switch", { name, exact: true });
 const card = (page, first) =>
   page.getByTitle("Edit " + first + " Bennett", { exact: true });
 
@@ -70,7 +72,7 @@ test("private JSON contains only numbered profiles and restores their links", as
   page,
 }) => {
   await button(page, "Tree options").click();
-  await button(page, "Hide personal details").click();
+  await viewSwitch(page, "Privacy mode").click();
   await expect(card(page, "Emma")).toHaveCount(0);
   await button(page, "Export tree").click();
   const pending = page.waitForEvent("download");
@@ -91,7 +93,7 @@ test("private JSON contains only numbered profiles and restores their links", as
     });
   }
   expect(tree.people[6].parents).toEqual(["3", "4"]);
-  await button(page, "Show details").click();
+  await viewSwitch(page, "Privacy mode").click();
   page.once("dialog", (dialog) => dialog.accept());
   await page
     .locator('input[type="file"]')
@@ -320,4 +322,132 @@ test("life and heritage starts expanded and reopens for a date error", async ({
   await button(page, "Save changes").click();
   await expect(death).toBeFocused();
   await expect(death).toHaveAttribute("aria-invalid", "true");
+});
+
+test("tree ethnicity labels show inherited and explicit values and respect privacy", async ({
+  page,
+}) => {
+  for (const [first, value] of [
+    ["James", "Avar, Lak"],
+    ["Emma", "Kumyk"],
+  ]) {
+    await card(page, first).click();
+    await page.getByLabel("Ethnicity", { exact: true }).fill(value);
+    await button(page, "Save changes").click();
+  }
+  const tree = page.getByRole("main");
+  const noah = tree.getByRole("button", { name: /Noah Bennett/ });
+  await expect(noah).not.toContainText("Avar");
+  const before = await noah.boundingBox();
+  await button(page, "Tree options").click();
+  await viewSwitch(page, "Show ethnicities").click();
+  await expect(noah.getByText("Avar, Lak")).toBeVisible();
+  await expect(
+    tree.getByRole("button", { name: /Emma Bennett/ }).getByText("Kumyk"),
+  ).toBeVisible();
+  const james = tree.getByRole("button", { name: /James Bennett/ });
+  const color = (person, text) =>
+    person
+      .getByText(text, { exact: true })
+      .evaluate((el) => getComputedStyle(el).color);
+  for (const dark of [false, true]) {
+    const avar = await color(noah, "Avar");
+    expect(await color(james, "Avar")).toBe(avar);
+    expect(await color(noah, "Lak")).not.toBe(avar);
+    await button(page, "Tree options").click();
+    await expect(viewSwitch(page, "Dark mode")).toHaveAttribute(
+      "aria-checked",
+      String(dark),
+    );
+    await viewSwitch(page, "Dark mode").click();
+  }
+  expect(await noah.boundingBox()).toEqual(before);
+  await button(page, "Tree options").click();
+  await viewSwitch(page, "Privacy mode").click();
+  await expect(tree).not.toContainText("Avar");
+  await viewSwitch(page, "Privacy mode").click();
+  await button(page, "Tree options").click();
+  await viewSwitch(page, "Show ethnicities").click();
+  await expect(noah).not.toContainText("Avar");
+});
+
+test("a father's inherited ethnicity passes on to his children", async ({
+  page,
+}) => {
+  for (const [first, value] of [
+    ["Arthur", "Avar"],
+    ["Sarah", "Lak"],
+  ]) {
+    await card(page, first).click();
+    await page.getByLabel("Ethnicity", { exact: true }).fill(value);
+    await button(page, "Save changes").click();
+  }
+  await card(page, "Emma").click();
+  await expect(page.getByLabel("Ethnicity", { exact: true })).toHaveAttribute(
+    "placeholder",
+    "Avar (from father)",
+  );
+  await button(page, "Cancel").click();
+  await button(page, "Tree options").click();
+  await viewSwitch(page, "Show ethnicities").click();
+  const tree = page.getByRole("main");
+  await expect(
+    tree.getByRole("button", { name: /James Bennett/ }),
+  ).toContainText("Avar");
+  await expect(
+    tree.getByRole("button", { name: /Emma Bennett/ }),
+  ).toContainText("Avar");
+});
+
+test("graph switches reflect the active labels and privacy state", async ({
+  page,
+}) => {
+  await card(page, "Emma").click();
+  await button(page, "Show bloodline").click();
+  const relationships = page.getByRole("switch", { name: /labels/i });
+  await expect(relationships).toBeChecked();
+  await button(page, "Tree options").click();
+  await viewSwitch(page, "Show ethnicities").click();
+  await expect(relationships).not.toBeChecked();
+  await relationships.click();
+  await expect(relationships).toBeChecked();
+  await button(page, "Tree options").click();
+  await expect(viewSwitch(page, "Show ethnicities")).not.toBeChecked();
+  await viewSwitch(page, "Privacy mode").click();
+  await expect(viewSwitch(page, "Privacy mode")).toBeChecked();
+  await expect(relationships).toBeHidden();
+  await viewSwitch(page, "Privacy mode").click();
+  await expect(relationships).toBeChecked();
+});
+
+test("desktop sidebar can be hidden and restored without losing the phone drawer", async ({
+  page,
+}, info) => {
+  if (info.project.name === "phone") {
+    await expect(button(page, "Hide sidebar")).toBeHidden();
+    await button(page, "People and family views").click();
+    await button(page, "Close directory").click();
+    await expect(page.getByRole("dialog")).toBeHidden();
+    return;
+  }
+  const tree = page.getByRole("main");
+  const search = page.getByRole("searchbox");
+  const before = await tree.boundingBox();
+  await search.fill("Emma");
+  await button(page, "Hide sidebar").click();
+  await expect(search).toBeHidden();
+  expect((await tree.boundingBox()).width).toBeGreaterThan(before.width);
+  await button(page, "Show sidebar").press("Enter");
+  await expect(search).toHaveValue("Emma");
+  await button(page, "Hide sidebar").click();
+  await page.reload();
+  await expect(button(page, "Show sidebar")).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 812 });
+  await button(page, "People and family views").click();
+  await expect(search).toBeVisible();
+  await button(page, "Close directory").click();
+  await page.setViewportSize({ width: 1340, height: 880 });
+  await button(page, "Show sidebar").click();
+  await expect(search).toBeVisible();
+  expect(await tree.boundingBox()).toEqual(before);
 });

@@ -2,13 +2,9 @@ import { displayName as name } from "@/domain/people/names.mjs";
 import { birthLabel } from "@/domain/people/dates.mjs";
 import React, { useState, useEffect } from "react";
 import { X, ArrowDown, LockKeyhole } from "lucide-react";
-import {
-  connection,
-  versions,
-  eraseHistory,
-  lock,
-  unlock,
-} from "@/services/heritage.mjs";
+import { connection } from "@/domain/family/relationships.mjs";
+import { versions, eraseHistory } from "@/services/history.mjs";
+import { lock, unlock } from "@/services/encryption.mjs";
 import { backup, restore, photoUrl } from "@/services/transfer.mjs";
 
 function Panel({ title, close, children }) {

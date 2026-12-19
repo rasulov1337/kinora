@@ -4,7 +4,10 @@ import {
   displayName as name,
   displayProfiles,
 } from "@/domain/people/names.mjs";
-import { familyScope, snapshot } from "@/services/heritage.mjs";
+import { familyScope } from "@/domain/family/bloodline.mjs";
+import { clearInvalidHusbands, removePerson } from "@/domain/family/tree.mjs";
+import { snapshot } from "@/services/history.mjs";
+import { loadTree, saveTree } from "@/services/storage.mjs";
 import { TreeHeader } from "./TreeHeader.jsx";
 import { Directory } from "@/features/directory/Directory.jsx";
 import { PersonEditor } from "@/features/people/components/PersonEditor.jsx";
@@ -20,9 +23,7 @@ import { History, Finder } from "@/features/backups/Archive.jsx";
 import { demoFamily } from "@/data/demoFamily.js";
 
 export function App() {
-  const [tree, setTree] = useState(
-    () => JSON.parse(localStorage.bloodline || "null") || demoFamily,
-  );
+  const [tree, setTree] = useState(() => loadTree() ?? demoFamily);
   const [panel, show] = useState(null),
     [route, mark] = useState(null);
   const [past, back] = useState([]),
@@ -169,21 +170,10 @@ export function App() {
     return () => window.removeEventListener("keydown", escape);
   }, [edit, panel]);
   function commit(next, prev = [...past.slice(-29), tree], following = []) {
-    const men = new Set(
-      next.people.filter((p) => p.sex === "Male").map((p) => p.id),
-    );
-    next = {
-      ...next,
-      people: next.people.map((p) =>
-        p.husbandId &&
-        (!men.has(p.husbandId) || p.parents.includes(p.husbandId))
-          ? { ...p, husbandId: null }
-          : p,
-      ),
-    };
+    next = { ...next, people: clearInvalidHusbands(next.people) };
     layout(next.people);
     try {
-      localStorage.bloodline = JSON.stringify(next);
+      saveTree(next);
     } catch {
       alert("Browser storage is full. Remove a photo and try again.");
       return;
@@ -346,12 +336,7 @@ export function App() {
             if (confirm("Delete " + name(displayed.get(p.id)) + "?"))
               commit({
                 ...tree,
-                people: people
-                  .filter((q) => q.id !== p.id)
-                  .map((q) => ({
-                    ...q,
-                    parents: q.parents.filter((id) => id !== p.id),
-                  })),
+                people: removePerson(people, p.id),
               });
           }}
         />

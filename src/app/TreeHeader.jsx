@@ -17,6 +17,7 @@ import {
   Upload,
   Users,
 } from "lucide-react";
+import { loadDarkMode, saveDarkMode } from "@/services/storage.mjs";
 import { layout } from "@/features/tree/layout/layout.mjs";
 import { backup, restore } from "@/services/transfer.mjs";
 
@@ -35,9 +36,7 @@ export function TreeHeader({
   commit,
 }) {
   const { title, people } = tree;
-  const [dark, theme] = useState(
-    () => localStorage.getItem("bloodline-theme") === "dark",
-  );
+  const [dark, theme] = useState(loadDarkMode);
   React.useLayoutEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
   }, [dark]);
@@ -188,10 +187,7 @@ export function TreeHeader({
               <button
                 onClick={() => {
                   theme(!dark);
-                  localStorage.setItem(
-                    "bloodline-theme",
-                    dark ? "light" : "dark",
-                  );
+                  saveDarkMode(!dark);
                 }}
               >
                 {dark ? <Sun /> : <Moon />}

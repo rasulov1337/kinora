@@ -11,7 +11,7 @@ import {
   automaticHusbands,
   displayName as name,
 } from "@/domain/people/names.mjs";
-import { fields, profile } from "@/services/heritage.mjs";
+import { fields, profile } from "@/domain/people/validation.mjs";
 import { Camera, Network, Mars, Venus, Trash2, X } from "lucide-react";
 
 export function PersonEditor({

@@ -1,3 +1,5 @@
+import type { TreeView } from "@/features/tree/hooks/useTreeView.ts";
+import type { FamilyTree, Person } from "@/domain/people/person.mts";
 import styles from "./TreeHeader.module.css";
 import { IconButton } from "@/shared/components/IconButton.tsx";
 import { dateLabel } from "@/domain/people/dates.mts";
@@ -24,26 +26,35 @@ import { backup, restore } from "@/services/transfer.mts";
 
 export function TreeHeader({
   tree,
-  preview,
-  visible,
-  labels,
-  count,
-  focused,
-  hidden,
-  togglePrivacy,
-  openDirectory,
+  view,
   show,
   open,
   commit,
+}: {
+  tree: FamilyTree;
+  view: TreeView["header"];
+  show: (panel: "history" | "clear") => void;
+  open: (p: Person) => void;
+  commit: (tree: FamilyTree) => boolean;
 }) {
+  const {
+    preview,
+    visible,
+    labels,
+    count,
+    focused,
+    hidden,
+    togglePrivacy,
+    openDirectory,
+  } = view;
   const { title, people } = tree;
   const [dark, theme] = useState(loadDarkMode);
   React.useLayoutEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
   }, [dark]);
-  const picker = React.useRef(null);
-  async function importTree(e) {
-    const file = e.target.files[0];
+  const picker = React.useRef<HTMLInputElement>(null);
+  async function importTree(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
     try {
@@ -65,22 +76,28 @@ export function TreeHeader({
       alert(
         error instanceof SyntaxError
           ? "Invalid JSON. Choose a Kinora export."
-          : error.message,
+          : error instanceof Error
+            ? error.message
+            : String(error),
       );
     }
   }
   const [busy, exporting] = useState(false);
-  const formats = React.useRef(null);
-  async function exportTree(format) {
+  const formats = React.useRef<HTMLDivElement>(null);
+  async function exportTree(format: string) {
     exporting(true);
-    formats.current.hidePopover();
+    formats.current?.hidePopover();
     try {
       const diagram = layout(visible, true);
       if (hidden) {
         diagram.pos = Object.fromEntries(
           visible.map((p, i) => [preview.people[i].id, diagram.pos[p.id]]),
         );
-        diagram.junctions = diagram.junctions.map(({ x, y }) => ({ x, y }));
+        diagram.junctions = diagram.junctions.map(({ x, y }) => ({
+          x,
+          y,
+          children: [],
+        }));
       }
       const url = URL.createObjectURL(
         format === "json"
@@ -105,7 +122,10 @@ export function TreeHeader({
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
     } catch (error) {
-      alert("Export failed. " + error.message);
+      alert(
+        "Export failed. " +
+          (error instanceof Error ? error.message : String(error)),
+      );
     } finally {
       exporting(false);
     }
@@ -179,6 +199,7 @@ export function TreeHeader({
               id="moreTools"
               onClick={(e) => {
                 if (
+                  e.target instanceof Element &&
                   e.target.closest("button") &&
                   e.currentTarget.matches(":popover-open")
                 )
@@ -202,13 +223,13 @@ export function TreeHeader({
                 <HistoryIcon />
                 Backups
               </button>
-              <button onClick={() => picker.current.click()}>
+              <button onClick={() => picker.current?.click()}>
                 <Upload />
                 Import JSON
               </button>
               <button
                 disabled={busy}
-                onClick={() => formats.current.showPopover()}
+                onClick={() => formats.current?.showPopover()}
               >
                 <Download />
                 Export tree
@@ -271,7 +292,7 @@ export function TreeHeader({
           {!hidden && (
             <button
               onClick={() => {
-                formats.current.hidePopover();
+                formats.current?.hidePopover();
                 show("history");
               }}
             >

@@ -1,10 +1,18 @@
 import { useEffect, useRef } from "react";
 import { getNodesBounds, useReactFlow } from "@xyflow/react";
+import type { Person } from "@/domain/people/person.mts";
+import type { FamilyNode } from "../components/PersonNode.tsx";
+import type { XYPosition } from "@xyflow/react";
 import { W, H } from "../layout/layout.mts";
 
-export function useTreeViewport(nodes, visible, route, hidden) {
+export function useTreeViewport(
+  nodes: FamilyNode[],
+  visible: Person[],
+  route: object | null,
+  hidden: boolean,
+) {
   const flow = useReactFlow();
-  const canvas = useRef(null);
+  const canvas = useRef<HTMLElement>(null);
   function fit(animate = true) {
     if (!nodes.length || !canvas.current) return;
     const { clientWidth: w, clientHeight: h } = canvas.current;
@@ -30,10 +38,11 @@ export function useTreeViewport(nodes, visible, route, hidden) {
   }
   useEffect(() => {
     const observer = new ResizeObserver(() => fit(false));
-    observer.observe(canvas.current);
+    if (canvas.current) observer.observe(canvas.current);
     return () => observer.disconnect();
   }, [visible, route, hidden]);
-  function centerPerson(center) {
+  function centerPerson(center: XYPosition) {
+    if (!canvas.current) return;
     if (canvas.current.clientWidth > 760 && flow.getZoom() >= 0.65) {
       fit();
       return;

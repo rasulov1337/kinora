@@ -1,3 +1,4 @@
+import type { TreeView } from "@/features/tree/hooks/useTreeView.ts";
 import styles from "./Directory.module.css";
 import React from "react";
 import { Portrait } from "@/shared/components/Portrait.tsx";
@@ -23,6 +24,8 @@ export function Directory({
   findPerson,
   home,
   show,
+}: TreeView["directory"] & {
+  show: (panel: "finder" | "calendar" | "map") => void;
 }) {
   const filtered = visible
     .filter((p) =>
@@ -46,11 +49,13 @@ export function Directory({
           <Network />
           Family tree
         </button>
-        {[
-          [CalendarDays, "Calendar", "calendar"],
-          [MapPinned, "Map", "map"],
-          [Route, "Relationships", "finder"],
-        ].map(([Icon, label, key]) => (
+        {(
+          [
+            [CalendarDays, "Calendar", "calendar"],
+            [MapPinned, "Map", "map"],
+            [Route, "Relationships", "finder"],
+          ] as const
+        ).map(([Icon, label, key]) => (
           <button
             key={key}
             onClick={() => {

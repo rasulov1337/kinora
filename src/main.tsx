@@ -5,7 +5,7 @@ import "@xyflow/react/dist/style.css";
 import "@fontsource-variable/manrope";
 import "@/styles/tokens.css";
 import "@/styles/global.css";
-import { App } from "@/app/App.jsx";
+import { App } from "@/app/App.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <ReactFlowProvider>

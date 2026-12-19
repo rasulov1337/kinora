@@ -1,5 +1,5 @@
 import styles from "./PhotoCrop.module.css";
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 
 export async function decodePhoto(file) {
   try {
@@ -38,17 +38,20 @@ export function PhotoCrop({ image, onCancel, onApply }) {
     setZoom(next);
   }
 
-  function drawCrop(target) {
-    const ctx = target.getContext("2d");
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, target.width, target.height);
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(image, x, y, size, size, 0, 0, target.width, target.height);
-  }
+  const drawCrop = useCallback(
+    (target) => {
+      const ctx = target.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, target.width, target.height);
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(image, x, y, size, size, 0, 0, target.width, target.height);
+    },
+    [image, x, y, size],
+  );
 
   useLayoutEffect(() => {
     drawCrop(canvas.current);
-  }, [image, x, y, size]);
+  }, [drawCrop]);
 
   function apply() {
     const output = document.createElement("canvas");

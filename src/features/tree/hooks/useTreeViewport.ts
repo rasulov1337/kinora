@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import { getNodesBounds, useReactFlow } from "@xyflow/react";
 import type { Person } from "@/domain/people/person.mts";
 import type { FamilyNode } from "../components/PersonNode.tsx";
@@ -36,8 +36,10 @@ export function useTreeViewport(
       },
     );
   }
+  // Read current node bounds without resetting zoom when highlights change.
+  const fitOnResize = useEffectEvent(() => fit(false));
   useEffect(() => {
-    const observer = new ResizeObserver(() => fit(false));
+    const observer = new ResizeObserver(() => fitOnResize());
     if (canvas.current) observer.observe(canvas.current);
     return () => observer.disconnect();
   }, [visible, route, hidden]);

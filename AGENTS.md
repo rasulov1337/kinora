@@ -3,8 +3,8 @@
 ## Development
 
 - Use Node.js 24 and `npm ci` with the committed lockfile. Run `npm run dev` for local development.
-- Run `npm test` and `npm run build` after application changes. Tests use the built-in Node test runner. For a focused check, run a file such as `node --test src/features/tree/layout/layout.test.mjs`.
-- For UI changes, check desktop and phone widths using the sample family or synthetic records in an isolated browser profile. Keep personal data out of fixtures, screenshots and commits.
+- Run `npm run check` after application changes. It includes lint, formatting checks, `npm test` and `npm run build`. Tests use the built-in Node test runner. For a focused check, run a file such as `node --test src/features/tree/layout/layout.test.mjs`.
+- For UI changes, install Chromium with `npx playwright install chromium` and run `npm run test:e2e` after building. Check desktop and phone widths using the sample family or synthetic records in an isolated browser profile. Keep personal data out of fixtures, screenshots and commits.
 
 ## Where to make changes
 

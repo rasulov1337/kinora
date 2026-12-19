@@ -23,8 +23,16 @@ export function App() {
   const history = useTreeHistory(afterSave);
   const { tree, commit, undo, redo } = history;
   const view = useTreeView(tree, open);
-  const { profiles, displayed, originals, hidden, home, route, changeView } =
-    view;
+  const {
+    profiles,
+    displayed,
+    originals,
+    hidden,
+    home,
+    route,
+    changeView,
+    clearRoute,
+  } = view;
   function afterSave(next: Tree) {
     view.afterSave(next);
     show(null);
@@ -35,13 +43,13 @@ export function App() {
   useEffect(() => {
     function escape(e: KeyboardEvent) {
       if (e.key === "Escape" && !edit) {
-        if (!panel) view.clearRoute();
+        if (!panel) clearRoute();
         show(null);
       }
     }
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
-  }, [edit, panel, view.clearRoute]);
+  }, [edit, panel, clearRoute]);
   useEffect(() => {
     if (hidden) {
       notify(null);
@@ -102,7 +110,7 @@ export function App() {
       {route && (
         <section className={styles.route}>
           {route.label}
-          <button aria-label="Clear relationship" onClick={view.clearRoute}>
+          <button aria-label="Clear relationship" onClick={clearRoute}>
             <X />
           </button>
         </section>

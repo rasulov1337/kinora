@@ -53,11 +53,14 @@ For a complete JSON export, exit any focused view and show personal details firs
 Kinora uses TypeScript, React, [React Flow](https://reactflow.dev/) and Vite. The tree and its visual exports share the [layout engine](src/features/tree/layout/layout.mts).
 
 ```sh
-npm test
-npm run typecheck
-npm run build
-npm exec -- vite preview
+npm run check
+npx playwright install chromium
+npm run test:e2e
 ```
+
+`npm run check` runs ESLint, Prettier, unit tests, strict TypeScript checks and the production build. Use `npm run format` to apply formatting. Install Chromium once per Playwright version. The browser suite starts its own preview of the latest build under `/kinora/` and checks desktop and phone layouts using isolated sample data. To use an existing Chrome installation on macOS or Linux, run `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e`.
+
+See [Architecture](docs/ARCHITECTURE.md) for data flow and project structure. To preview the build manually, run `npm exec -- vite preview`.
 
 Vite writes the production site to `dist/`. Serve it over HTTP at a domain root or repository subpath. A hosted copy needs a connection to load uncached assets.
 
@@ -67,7 +70,7 @@ Vite writes the production site to `dist/`. Serve it over HTTP at a domain root 
 2. Push the project to `main`, including the [Pages workflow](.github/workflows/pages.yml), `package-lock.json` and `public/`. To deploy manually, choose **Actions → Publish Kinora to GitHub Pages → Run workflow**.
 3. Open the site URL shown in the deployment job.
 
-Each push to `main` runs the tests and builds the site before publishing `dist/`. Visitors start with the sample family. Keep personal photos and exports out of the repository and `public/`.
+Pull requests and pushes to `main` run the same checks, including browser tests. Only successful runs on `main` can publish `dist/`. Visitors start with the sample family. Keep personal photos and exports out of the repository and `public/`.
 
 ### Map data
 

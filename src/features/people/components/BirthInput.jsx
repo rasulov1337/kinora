@@ -2,7 +2,7 @@ import styles from "./BirthInput.module.css";
 import React from "react";
 import { birthParts, birthValue, monthNames } from "@/domain/people/dates.mts";
 export function BirthInput({ value, onChange }) {
-  const { mode, year, month, day, end } = value;
+  const { mode } = value;
   function bind(key) {
     return {
       value: value[key],

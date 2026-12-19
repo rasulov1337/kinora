@@ -1,0 +1,185 @@
+import { readFile } from "node:fs/promises";
+import { test, expect } from "@playwright/test";
+
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const card = (page, first) =>
+  page.getByTitle("Edit " + first + " Bennett", { exact: true });
+
+test.beforeEach(async ({ page, baseURL }) => {
+  await page.route("**/*", (route) =>
+    route.request().url().startsWith(baseURL)
+      ? route.continue()
+      : route.abort(),
+  );
+  await page.goto("./");
+  await expect(card(page, "Emma")).toBeVisible();
+});
+
+test("fits the sample family and centers a directory selection", async ({
+  page,
+}, info) => {
+  const cards = page.locator('main button[title^="Edit "]');
+  await expect(cards).toHaveCount(9);
+  for (const person of await cards.all())
+    await expect(person).toBeInViewport({ ratio: 0.99 });
+  if (info.project.name === "phone")
+    await button(page, "People and family views").click();
+  const search = page
+    .getByRole("searchbox", { name: "Search people" })
+    .filter({ visible: true });
+  await search.fill("Emma");
+  await search.press("Enter");
+  await expect(card(page, "Emma")).toBeInViewport({ ratio: 0.99 });
+  if (info.project.name === "phone")
+    await expect(page.getByText("125%", { exact: true })).toBeVisible();
+  await card(page, "Emma").click();
+  await button(page, "Show bloodline").click();
+  await expect(
+    page.getByRole("combobox", { name: "View relatives" }),
+  ).toHaveValue("Bloodline");
+  await button(page, "Exit view").click();
+  await expect(cards).toHaveCount(9);
+});
+
+test("edits persist and a new change replaces redo history", async ({
+  page,
+}) => {
+  await card(page, "Emma").click();
+  await page.locator('input[name="first"]').fill("Jane");
+  await button(page, "Save changes").click();
+  await expect(card(page, "Jane")).toBeVisible();
+  await button(page, "Undo").click();
+  await expect(card(page, "Emma")).toBeVisible();
+  await button(page, "Redo").click();
+  await page.reload();
+  await expect(card(page, "Jane")).toBeVisible();
+  await button(page, "Tree options").click();
+  await button(page, "Clear tree").click();
+  await button(page.getByRole("dialog"), "Clear tree").click();
+  await expect(page.getByText("Start your family tree")).toBeVisible();
+  await button(page, "Undo").click();
+  await expect(card(page, "Jane")).toBeVisible();
+  await card(page, "Jane").click();
+  await page.locator('input[name="first"]').fill("Anna");
+  await button(page, "Save changes").click();
+  await expect(card(page, "Anna")).toBeVisible();
+  await expect(button(page, "Redo")).toBeDisabled();
+});
+
+test("private JSON contains only numbered profiles and restores their links", async ({
+  page,
+}) => {
+  await button(page, "Tree options").click();
+  await button(page, "Hide personal details").click();
+  await expect(card(page, "Emma")).toHaveCount(0);
+  await button(page, "Export tree").click();
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: /^JSON/ }).click();
+  const download = await pending;
+  const buffer = await readFile(await download.path());
+  const tree = JSON.parse(buffer);
+  expect(tree.title).toBe("Family tree");
+  expect(tree.people).toHaveLength(9);
+  for (const [i, person] of tree.people.entries()) {
+    expect(person).toEqual({
+      id: String(i + 1),
+      first: "Person " + (i + 1),
+      last: "",
+      sex: "Unspecified",
+      date: "",
+      parents: expect.any(Array),
+    });
+  }
+  expect(tree.people[6].parents).toEqual(["3", "4"]);
+  await button(page, "Show details").click();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({ name: "tree.json", mimeType: "application/json", buffer });
+  await expect(page.getByTitle("Edit Person 7", { exact: true })).toBeVisible();
+  await button(page, "Undo").click();
+  await expect(card(page, "Emma")).toBeVisible();
+});
+
+test("a failed save preserves the draft and keeps undo disabled", async ({
+  page,
+}) => {
+  await card(page, "Emma").click();
+  const field = page.locator('input[name="first"]');
+  await field.fill("Jane");
+  await page.evaluate(() => {
+    const save = Storage.prototype.setItem;
+    Storage.prototype.setItem = function () {
+      Storage.prototype.setItem = save;
+      throw new DOMException("Quota", "QuotaExceededError");
+    };
+  });
+  const warning = page.waitForEvent("dialog");
+  const save = button(page, "Save changes").click();
+  const dialog = await warning;
+  const message = dialog.message();
+  await dialog.accept();
+  await save;
+  expect(message).toMatch(/storage is full/);
+  await expect(field).toHaveValue("Jane");
+  await expect(button(page, "Undo")).toBeDisabled();
+  await button(page, "Save changes").click();
+  await expect(card(page, "Jane")).toBeVisible();
+});
+
+test("zooming the crop updates the preview and saves the portrait", async ({
+  page,
+}) => {
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 512;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "red";
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.fillStyle = "blue";
+    ctx.fillRect(128, 128, 256, 256);
+    return canvas.toDataURL().split(",")[1];
+  });
+  await card(page, "Emma").click();
+  await page.locator('input[name="photo"]').setInputFiles({
+    name: "portrait.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(png, "base64"),
+  });
+  const preview = page.getByLabel("Cropped portrait preview");
+  const corner = () =>
+    preview.evaluate((canvas) =>
+      Array.from(canvas.getContext("2d").getImageData(10, 10, 1, 1).data),
+    );
+  await expect.poll(corner).toEqual([255, 0, 0, 255]);
+  await page.getByRole("slider", { name: "Zoom", exact: true }).press("End");
+  await expect.poll(corner).toEqual([0, 0, 255, 255]);
+  await button(page, "Use photo").click();
+  await button(page, "Save changes").click();
+  await expect(card(page, "Emma").locator("img")).toHaveAttribute(
+    "src",
+    /^data:image\/jpeg/,
+  );
+});
+
+test("PDF and PNG export a single diagram with matching proportions", async ({
+  page,
+}) => {
+  const { PDFDocument } = await import("pdf-lib");
+  async function download(format) {
+    await button(page, "Tree options").click();
+    await button(page, "Export tree").click();
+    const pending = page.waitForEvent("download");
+    await page.getByRole("button", { name: new RegExp("^" + format) }).click();
+    return readFile(await (await pending).path());
+  }
+  const png = await download("PNG");
+  expect(png.subarray(1, 4).toString()).toBe("PNG");
+  const pdf = await PDFDocument.load(await download("PDF"));
+  expect(pdf.getPageCount()).toBe(1);
+  const { width, height } = pdf.getPage(0).getSize();
+  expect(png.readUInt32BE(16) / png.readUInt32BE(20)).toBeCloseTo(
+    width / height,
+    2,
+  );
+});

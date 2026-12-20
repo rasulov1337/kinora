@@ -1,5 +1,7 @@
 # Kinora
 
+**English** · [Русский](README.ru.md) · [Türkçe](README.tr.md)
+
 Kinora is a local-first family tree app. Start with a name, connect relatives across generations, and add portraits, places and family stories as you discover them. Your tree stays in your browser.
 
 [Quick start](#quick-start) · [Explore the sample family](#explore-the-sample-family) · [Backups and sharing](#backups-and-sharing) · [GitHub Pages](#publish-to-github-pages)

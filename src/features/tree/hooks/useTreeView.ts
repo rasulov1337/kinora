@@ -1,4 +1,8 @@
 import { useState, useMemo, useCallback } from "react";
+import {
+  loadShowEthnicities,
+  saveShowEthnicities,
+} from "@/services/storage.mts";
 import type { FamilyTree, Person } from "@/domain/people/person.mts";
 import type { FamilyMode } from "@/domain/family/bloodline.mts";
 import type { FamilyNode } from "../components/PersonNode.tsx";
@@ -23,7 +27,11 @@ export function useTreeView(
   const [route, mark] = useState<Route | null>(null);
   const clearRoute = useCallback(() => mark(null), []);
   const [view, setView] = useState<View | null>(null);
-  const [showEthnicities, setShowEthnicities] = useState(false);
+  const [showEthnicities, updateEthnicities] = useState(loadShowEthnicities);
+  function setShowEthnicities(enabled: boolean) {
+    updateEthnicities(enabled);
+    saveShowEthnicities(enabled);
+  }
   const [showLabels, setShowLabels] = useState(true);
   const profiles = useMemo(() => displayProfiles(people), [people]);
   const displayed = useMemo(
@@ -218,7 +226,7 @@ export function useTreeView(
       hidden,
       togglePrivacy,
       showEthnicities,
-      toggleEthnicities: () => setShowEthnicities((current) => !current),
+      toggleEthnicities: () => setShowEthnicities(!showEthnicities),
       openDirectory: () => setDirectory(true),
     },
     directory: {

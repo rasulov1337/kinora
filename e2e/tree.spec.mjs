@@ -341,6 +341,7 @@ test("tree ethnicity labels show inherited and explicit values and respect priva
   const before = await noah.boundingBox();
   await button(page, "Tree options").click();
   await viewSwitch(page, "Show ethnicities").click();
+  await page.reload();
   await expect(noah.getByText("Avar, Lak")).toBeVisible();
   await expect(
     tree.getByRole("button", { name: /Emma Bennett/ }).getByText("Kumyk"),
@@ -368,7 +369,10 @@ test("tree ethnicity labels show inherited and explicit values and respect priva
   await viewSwitch(page, "Privacy mode").click();
   await button(page, "Tree options").click();
   await viewSwitch(page, "Show ethnicities").click();
+  await page.reload();
   await expect(noah).not.toContainText("Avar");
+  await button(page, "Tree options").click();
+  await expect(viewSwitch(page, "Show ethnicities")).not.toBeChecked();
 });
 
 test("a father's inherited ethnicity passes on to his children", async ({

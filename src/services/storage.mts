@@ -32,3 +32,17 @@ export function saveSidebarCollapsed(collapsed: boolean) {
     // Keep the sidebar usable even when browser storage is full.
   }
 }
+
+const showEthnicitiesKey = "kinora-show-ethnicities";
+
+export function loadShowEthnicities() {
+  return localStorage.getItem(showEthnicitiesKey) === "true";
+}
+
+export function saveShowEthnicities(enabled: boolean) {
+  try {
+    localStorage.setItem(showEthnicitiesKey, String(enabled));
+  } catch {
+    // Keep the switch usable when browser storage is full.
+  }
+}

@@ -4,6 +4,8 @@
 
 Kinora, soy ağacınızı oluşturup tarayıcınızda saklayabileceğiniz bir uygulamadır. Tek bir adla başlayın, kuşaklar arasındaki akrabalık bağlarını kurun. Aileniz hakkında yeni bilgiler edindikçe fotoğraflar, yerler ve aile hikâyeleri ekleyin.
 
+Türkçe arayüz için **Tree options → Language → Türkçe** yolunu izleyin. Dili daha sonra **Ağaç ayarları → Dil** bölümünden değiştirebilirsiniz. Kinora seçiminizi bu tarayıcıda hatırlar. Bu kılavuzdaki düğme adları İngilizcedir.
+
 [Hızlı başlangıç](#hızlı-başlangıç) · [Örnek aileyi keşfedin](#örnek-aileyi-keşfedin) · [Yedekleme ve paylaşım](#yedekleme-ve-paylaşım) · [GitHub Pages](#github-pages-ile-yayımlama)
 
 ![Kinora’da Bennett ailesinin üç kuşaktan dokuz üyesi ve soy ağacının yanında arama yapılabilen kişi listesi](.github/assets/kinora.png)

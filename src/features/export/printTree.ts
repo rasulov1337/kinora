@@ -1,15 +1,19 @@
+import type { FamilyTree } from "@/domain/people/person.mts";
+import type { layout } from "@/features/tree/layout/layout.mts";
+import type { formatters } from "@/i18n/format.mts";
 import { surnameLabel } from "@/domain/people/names.mts";
 import { photoUrl } from "@/services/transfer.mts";
 // Render the model directly so viewport transforms and selection never affect a file.
 export async function printTree(
-  format,
-  { title, people },
-  { pos, links, junctions, count },
-  W,
-  H,
-  dateLabel,
+  format: "pdf" | "png",
+  { title, people }: FamilyTree,
+  { pos, links, junctions, count }: ReturnType<typeof layout>,
+  W: number,
+  H: number,
+  dateLabel: ReturnType<typeof formatters>["dateLabel"],
   hidden = false,
-  labels,
+  labels: ReadonlyMap<string, string> | undefined,
+  quantity: ReturnType<typeof formatters>["count"],
 ) {
   const points = Object.values(pos);
   const left = Math.min(...points.map((p) => p.x)),
@@ -28,17 +32,35 @@ export async function printTree(
   const canvas = document.createElement("canvas");
   canvas.width = Math.ceil(width * scale);
   canvas.height = Math.ceil(height * scale);
-  const ctx = canvas.getContext("2d", { alpha: false });
+  const context = canvas.getContext("2d", { alpha: false });
+  if (!context) throw Error("Could not create the tree image.");
+  const ctx = context;
   ctx.scale(scale, scale);
   ctx.fillStyle = "#f5f8fd";
   ctx.fillRect(0, 0, width + 1, height + 1);
   await document.fonts.ready;
-  function text(value, x, y, size, weight, color, max) {
+  function text(
+    value: string,
+    x: number,
+    y: number,
+    size: number,
+    weight: number,
+    color: string,
+    max: number,
+  ) {
     ctx.font = weight + " " + size + 'px "Manrope Variable", sans-serif';
     ctx.fillStyle = color;
     ctx.fillText(value, x, y, max);
   }
-  function rect(x, y, w, h, r, fill, stroke) {
+  function rect(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    r: number,
+    fill: string,
+    stroke?: string,
+  ) {
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, r);
     ctx.fillStyle = fill;
@@ -49,11 +71,9 @@ export async function printTree(
     }
   }
   const stats =
-    people.length +
-    (people.length === 1 ? " person" : " people") +
+    quantity(people.length, "people") +
     "   /   " +
-    count +
-    (count === 1 ? " generation" : " generations");
+    quantity(count, "generations");
   text(title, 46, 54, 27, 800, "#162338", width - 270);
   ctx.textAlign = "right";
   text(stats, width - 46, 52, 14, 600, "#50627d", 175);
@@ -115,7 +135,7 @@ export async function printTree(
     text(surnameLabel(p), x + 92, top + 57, 16, 760, "#162338", W - 103);
     text(dateLabel(p), x + 92, top + 80, 12, 600, "#50627d", W - 103);
   }
-  const png = await new Promise((resolve) =>
+  const png = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, "image/png"),
   );
   if (!png) throw Error("Could not create the tree image.");
@@ -126,5 +146,7 @@ export async function printTree(
   const image = await pdf.embedPng(await png.arrayBuffer());
   const page = pdf.addPage([width * 0.75, height * 0.75]);
   page.drawImage(image, { x: 0, y: 0, ...page.getSize() });
-  return new Blob([await pdf.save()], { type: "application/pdf" });
+  return new Blob([new Uint8Array(await pdf.save())], {
+    type: "application/pdf",
+  });
 }

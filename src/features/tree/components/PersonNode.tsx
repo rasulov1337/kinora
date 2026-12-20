@@ -1,8 +1,8 @@
+import { useLanguage } from "@/i18n/LanguageProvider.tsx";
 import type { Person } from "@/domain/people/person.mts";
 import styles from "./FamilyTree.module.css";
 import React from "react";
 import { Portrait } from "@/shared/components/Portrait.tsx";
-import { dateLabel } from "@/domain/people/dates.mts";
 import { displayName as name } from "@/domain/people/names.mts";
 import { Mars, Venus } from "lucide-react";
 
@@ -18,11 +18,13 @@ export type FamilyNode = Node<
   "person"
 >;
 export function PersonNode({ data }: NodeProps<FamilyNode>) {
+  const { t, dateLabel } = useLanguage();
+
   if ("number" in data)
     return (
       <div
         className={styles.privateNode}
-        aria-label={"Person " + data.number}
+        aria-label={t("Person") + " " + data.number}
         role="img"
       >
         <span>{data.number}</span>
@@ -33,8 +35,8 @@ export function PersonNode({ data }: NodeProps<FamilyNode>) {
   return (
     <button
       aria-label={[name(p), label, dateLabel(p)].filter(Boolean).join(", ")}
-      aria-description={"Edit person, " + p.sex}
-      title={"Edit " + name(p) + (label ? " · " + label : "")}
+      aria-description={t("Edit person") + ", " + t(p.sex)}
+      title={t("Edit") + " " + name(p) + (label ? " · " + label : "")}
       className={`${styles.card} nodrag nopan ${styles[p.sex] || ""}`}
       onClick={() => open()}
     >

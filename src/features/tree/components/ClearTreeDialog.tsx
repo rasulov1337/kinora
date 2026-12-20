@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider.tsx";
 import type { FamilyTree } from "@/domain/people/person.mts";
 import React from "react";
 
@@ -7,6 +8,8 @@ export function ClearTreeDialog({
   onCancel,
   onClear,
 }: FamilyTree & { onClear: () => void; onCancel: () => void }) {
+  const { t, count } = useLanguage();
+
   return (
     <dialog
       className="clearDialog"
@@ -17,26 +20,26 @@ export function ClearTreeDialog({
       }}
       onCancel={onCancel}
     >
-      <h2 id="clearTitle">Clear “{title}”?</h2>
+      <h2 id="clearTitle">{t("Clear “{title}”?", { title })}</h2>
       <div id="clearDescription">
         <p>
-          This removes{" "}
-          {people.length === 1
-            ? "1 person"
-            : "all " + people.length + " people"}
-          , their photos, notes and relationships from the current tree.
+          {t(
+            "This removes {count}, their photos, notes and relationships from the current tree.",
+            { count: count(people.length, "people") },
+          )}
         </p>
         <p>
-          You can undo this before reloading. Saved backups and local history
-          will remain.
+          {t(
+            "You can undo this before reloading. Saved backups and local history will remain.",
+          )}
         </p>
       </div>
       <div className="row">
         <button autoFocus onClick={onCancel}>
-          Cancel
+          {t("Cancel")}
         </button>
         <button className="confirmClear" onClick={onClear}>
-          Clear tree
+          {t("Clear tree")}
         </button>
       </div>
     </dialog>

@@ -1,9 +1,10 @@
+import { useLanguage } from "@/i18n/LanguageProvider.tsx";
 import { ViewSwitch } from "@/shared/components/ViewSwitch.tsx";
 import type { TreeView } from "@/features/tree/hooks/useTreeView.ts";
 import type { FamilyTree, Person } from "@/domain/people/person.mts";
 import styles from "./TreeHeader.module.css";
 import { IconButton } from "@/shared/components/IconButton.tsx";
-import { dateLabel } from "@/domain/people/dates.mts";
+import { languages } from "@/i18n/format.mts";
 import React, { useState } from "react";
 import {
   ChevronDown,
@@ -46,6 +47,15 @@ export function TreeHeader({
   rename: (title: string) => void;
 }) {
   const {
+    t,
+    lang,
+    setLanguage,
+    dateLabel,
+    count: quantity,
+    errorText,
+  } = useLanguage();
+
+  const {
     preview,
     visible,
     labels,
@@ -57,7 +67,7 @@ export function TreeHeader({
     toggleEthnicities,
     openDirectory,
   } = view;
-  const sidebarLabel = collapsed ? "Show sidebar" : "Hide sidebar";
+  const sidebarLabel = collapsed ? t("Show sidebar") : t("Hide sidebar");
   const { title, people } = tree;
   const [dark, theme] = useState(loadDarkMode);
   React.useLayoutEffect(() => {
@@ -73,29 +83,30 @@ export function TreeHeader({
       layout(next.people);
       if (
         confirm(
-          "Replace “" +
-            title +
-            "” with “" +
-            next.title +
-            "” (" +
-            next.people.length +
-            " people)? You can undo this import.",
+          t(
+            "Replace “{old}” with “{new}” ({count})? You can undo this import.",
+            {
+              old: title,
+              new: next.title,
+              count: quantity(next.people.length, "people"),
+            },
+          ),
         )
       )
         commit(next);
     } catch (error) {
       alert(
         error instanceof SyntaxError
-          ? "Invalid JSON. Choose a Kinora export."
+          ? t("Invalid JSON. Choose a Kinora export.")
           : error instanceof Error
-            ? error.message
+            ? errorText(error.message)
             : String(error),
       );
     }
   }
   const [busy, exporting] = useState(false);
   const formats = React.useRef<HTMLDivElement>(null);
-  async function exportTree(format: string) {
+  async function exportTree(format: "pdf" | "png" | "json") {
     exporting(true);
     formats.current?.hidePopover();
     try {
@@ -114,7 +125,7 @@ export function TreeHeader({
         format === "json"
           ? new Blob([await backup(preview)], { type: "application/json" })
           : await (
-              await import("@/features/export/printTree.js")
+              await import("@/features/export/printTree.ts")
             ).printTree(
               format,
               hidden ? preview : { ...preview, people: visible },
@@ -124,6 +135,7 @@ export function TreeHeader({
               dateLabel,
               hidden,
               hidden ? undefined : labels,
+              quantity,
             ),
       );
       const link = document.createElement("a");
@@ -134,8 +146,9 @@ export function TreeHeader({
       setTimeout(() => URL.revokeObjectURL(url), 30000);
     } catch (error) {
       alert(
-        "Export failed. " +
-          (error instanceof Error ? error.message : String(error)),
+        t("Export failed.") +
+          " " +
+          (error instanceof Error ? errorText(error.message) : String(error)),
       );
     } finally {
       exporting(false);
@@ -162,11 +175,11 @@ export function TreeHeader({
       {!hidden && (
         <button
           className={styles.openIndex}
-          aria-label="People and family views"
+          aria-label={t("People and family views")}
           onClick={() => openDirectory()}
         >
           <Menu />
-          People
+          {t("People")}
         </button>
       )}
       <article>
@@ -174,35 +187,31 @@ export function TreeHeader({
           <span title={preview.title}>{preview.title}</span>
           {!hidden && !focused && (
             <IconButton
-              label="Rename tree"
+              label={t("Rename tree")}
               icon={Pencil}
               onClick={() => {
-                const t = prompt("Tree name", title)?.trim();
-                if (t) rename(t);
+                const nextTitle = prompt(t("Tree name"), title)?.trim();
+                if (nextTitle) rename(nextTitle);
               }}
             />
           )}
         </h1>
         <div>
           <Users />
-          <span>
-            {visible.length} {visible.length === 1 ? "person" : "people"}
-          </span>
+          <span>{quantity(visible.length, "people")}</span>
           <Layers />
-          <span>
-            {count} {count === 1 ? "generation" : "generations"}
-          </span>
+          <span>{quantity(count, "generations")}</span>
         </div>
       </article>
       <div className={styles.tools}>
         {hidden ? (
           <>
             <ViewSwitch checked={hidden} onToggle={togglePrivacy}>
-              <EyeOff /> Privacy mode
+              <EyeOff /> {t("Privacy mode")}
             </ViewSwitch>
             <button className="primary" popoverTarget="formats" disabled={busy}>
               <Download />
-              Export tree
+              {t("Export tree")}
             </button>
           </>
         ) : (
@@ -210,10 +219,10 @@ export function TreeHeader({
             {" "}
             <button
               className={styles.optionsButton}
-              aria-label="Tree options"
+              aria-label={t("Tree options")}
               popoverTarget="moreTools"
             >
-              <span>Tree options</span>
+              <span>{t("Tree options")}</span>
               <ChevronDown />
             </button>
             <div
@@ -228,18 +237,32 @@ export function TreeHeader({
                   e.currentTarget.hidePopover();
               }}
             >
+              <label className={styles.language}>
+                {t("Language")}
+                <select
+                  value={lang}
+                  aria-label={t("Language")}
+                  onChange={(event) => setLanguage(event.target.value)}
+                >
+                  {Object.entries(languages).map(([code, label]) => (
+                    <option key={code} value={code} lang={code}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <ViewSwitch
                 checked={showEthnicities}
                 onToggle={toggleEthnicities}
               >
-                <Tags /> Show ethnicities
+                <Tags /> {t("Show ethnicities")}
               </ViewSwitch>
               <ViewSwitch
                 checked={hidden}
                 onToggle={togglePrivacy}
                 disabled={!people.length}
               >
-                <EyeOff /> Privacy mode
+                <EyeOff /> {t("Privacy mode")}
               </ViewSwitch>
               <ViewSwitch
                 checked={dark}
@@ -248,22 +271,22 @@ export function TreeHeader({
                   saveDarkMode(!dark);
                 }}
               >
-                <Moon /> Dark mode
+                <Moon /> {t("Dark mode")}
               </ViewSwitch>
               <button onClick={() => show("history")}>
                 <HistoryIcon />
-                Backups
+                {t("Backups")}
               </button>
               <button onClick={() => picker.current?.click()}>
                 <Upload />
-                Import JSON
+                {t("Import JSON")}
               </button>
               <button
                 disabled={busy}
                 onClick={() => formats.current?.showPopover()}
               >
                 <Download />
-                Export tree
+                {t("Export tree")}
               </button>
               <button
                 className="delete"
@@ -271,7 +294,7 @@ export function TreeHeader({
                 onClick={() => show("clear")}
               >
                 <Trash2 />
-                Clear tree
+                {t("Clear tree")}
               </button>
             </div>
             <i />
@@ -286,26 +309,34 @@ export function TreeHeader({
         )}
         <div popover="auto" id="formats" ref={formats}>
           <ViewSwitch checked={hidden} onToggle={togglePrivacy}>
-            <EyeOff /> Privacy mode
+            <EyeOff /> {t("Privacy mode")}
           </ViewSwitch>
           <p className={styles.privacyNote}>
             {hidden
-              ? "Only numbered people and family connections will be exported."
-              : "Names, photos and dates are visible."}
+              ? t(
+                  "Only numbered people and family connections will be exported.",
+                )
+              : t("Names, photos and dates are visible.")}
           </p>
           {focused && (
             <p className={styles.privacyNote}>
-              PDF, PNG and JSON include only this view. Backups include the full
-              tree.
+              {t(
+                "PDF, PNG and JSON include only this view. Backups include the full tree.",
+              )}
             </p>
           )}
-          {Object.entries({
-            pdf: "Single-page document",
-            png: "High-resolution image",
-            json: hidden
-              ? "Numbered relationships only"
-              : "Profiles and photos (unencrypted)",
-          }).map(([format, caption]) => (
+          {(
+            [
+              ["pdf", t("Single-page document")],
+              ["png", t("High-resolution image")],
+              [
+                "json",
+                hidden
+                  ? t("Numbered relationships only")
+                  : t("Profiles and photos (unencrypted)"),
+              ],
+            ] as const
+          ).map(([format, caption]) => (
             <button
               key={format}
               disabled={busy || (!people.length && format !== "json")}
@@ -322,7 +353,7 @@ export function TreeHeader({
                 show("history");
               }}
             >
-              Create encrypted backup
+              {t("Create encrypted backup")}
             </button>
           )}{" "}
         </div>
@@ -341,7 +372,7 @@ export function TreeHeader({
             }}
           >
             <Plus />
-            Add person
+            {t("Add person")}
           </button>
         )}{" "}
       </div>

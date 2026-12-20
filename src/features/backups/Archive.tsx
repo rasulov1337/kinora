@@ -1,6 +1,8 @@
+import type { FamilyTree, Person } from "@/domain/people/person.mts";
+import { useLanguage } from "@/i18n/LanguageProvider.tsx";
 import styles from "./Archive.module.css";
 import { displayName as name } from "@/domain/people/names.mts";
-import { birthLabel } from "@/domain/people/dates.mts";
+
 import React, { useState, useEffect } from "react";
 import { X, ArrowDown, LockKeyhole } from "lucide-react";
 import { connection } from "@/domain/family/relationships.mts";
@@ -8,7 +10,17 @@ import { versions, eraseHistory } from "@/services/history.mts";
 import { lock, unlock } from "@/services/encryption.mts";
 import { backup, restore, photoUrl } from "@/services/transfer.mts";
 
-function Panel({ title, close, children }) {
+function Panel({
+  title,
+  close,
+  children,
+}: {
+  title: string;
+  close: () => void;
+  children: React.ReactNode;
+}) {
+  const { t } = useLanguage();
+
   return (
     <dialog
       className="shade"
@@ -22,7 +34,7 @@ function Panel({ title, close, children }) {
       <div className={styles.archive}>
         <div className="row">
           <h2>{title}</h2>
-          <button aria-label="Close" onClick={close}>
+          <button aria-label={t("Close")} onClick={close}>
             <X />
           </button>
         </div>
@@ -31,17 +43,32 @@ function Panel({ title, close, children }) {
     </dialog>
   );
 }
-export function Finder({ people, close, highlight }) {
+export function Finder({
+  people,
+  close,
+  highlight,
+}: {
+  people: Person[];
+  close: () => void;
+  highlight: (result: NonNullable<ReturnType<typeof connection>>) => void;
+}) {
+  const { t, birthLabel, relationship } = useLanguage();
+
   const [from, start] = useState(people[0]?.id || ""),
     [to, end] = useState("");
-  const result = connection(people, from, to);
-  const person = (id) => people.find((p) => p.id === id);
-  function choice(label, id, set, other) {
+  const result = connection(people, from, to, relationship);
+  const person = (id: string) => people.find((p) => p.id === id)!;
+  function choice(
+    label: string,
+    id: string,
+    set: (id: string) => void,
+    other: string,
+  ) {
     return (
       <label>
         {label}
         <select value={id} onChange={(e) => set(e.target.value)}>
-          <option value="">Choose a person</option>
+          <option value="">{t("Choose a person")}</option>
           {people
             .filter((p) => p.id !== other)
             .map((p) => (
@@ -54,33 +81,36 @@ export function Finder({ people, close, highlight }) {
     );
   }
   return (
-    <Panel title="Relationship finder" close={close}>
+    <Panel title={t("Relationship finder")} close={close}>
       {people.length < 2 ? (
-        <p>Add at least two people to explore their relationship.</p>
+        <p>{t("Add at least two people to explore their relationship.")}</p>
       ) : (
         <>
-          {choice("From", from, start, to)}
-          {choice("To", to, end, from)}
+          {choice(t("From"), from, start, to)}
+          {choice(t("To"), to, end, from)}
           {from &&
             to &&
             (result ? (
               <>
                 <div className="result" aria-live="polite">
                   <small>
-                    {name(person(to))} in relation to {name(person(from))}
+                    {name(person(to))} {t("in relation to")}{" "}
+                    {name(person(from))}
                   </small>
-                  <h2>{result.label}</h2>
+                  <h2>{t(result.label)}</h2>
                 </div>
                 <div>
                   {result.path.map((id, i) => {
                     const p = person(id),
-                      prev = person(result.path[i - 1]);
+                      prev = i ? person(result.path[i - 1]) : null;
                     return (
                       <React.Fragment key={id}>
-                        {i > 0 && (
+                        {prev && (
                           <div className={styles.step}>
                             <ArrowDown size={15} />
-                            {prev.parents.includes(id) ? "parent" : "child"}
+                            {prev.parents.includes(id)
+                              ? t("parent")
+                              : t("child")}
                           </div>
                         )}
                         <div className={styles.relative}>
@@ -99,12 +129,14 @@ export function Finder({ people, close, highlight }) {
                   })}
                 </div>
                 <button className="primary" onClick={() => highlight(result)}>
-                  Show on tree
+                  {t("Show on tree")}
                 </button>
               </>
             ) : (
               <p>
-                No connection found. Check the parents recorded in each profile.
+                {t(
+                  "No connection found. Check the parents recorded in each profile.",
+                )}
               </p>
             ))}
         </>
@@ -112,20 +144,33 @@ export function Finder({ people, close, highlight }) {
     </Panel>
   );
 }
-export function History({ tree, commit, close }) {
-  const [rows, list] = useState(null),
+export function History({
+  tree,
+  commit,
+  close,
+}: {
+  tree: FamilyTree;
+  commit: (tree: FamilyTree) => void;
+  close: () => void;
+}) {
+  const { t, count, lang, errorText } = useLanguage();
+
+  const [rows, list] = useState<Awaited<ReturnType<typeof versions>> | null>(
+      null,
+    ),
     [error, fail] = useState(""),
     [busy, wait] = useState(false),
-    [file, choose] = useState(null);
+    [file, choose] = useState<File | null>(null);
   useEffect(() => {
     versions()
       .then(list)
-      .catch(() => fail("Local history unavailable."));
-  }, []);
-  async function submit(e) {
+      .catch(() => fail(t("Local history unavailable.")));
+  }, [t]);
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const data = new FormData(e.currentTarget),
-      password = data.get("password");
+    const form = e.currentTarget;
+    const data = new FormData(form),
+      password = String(data.get("password") ?? "");
     fail("");
     wait(true);
     try {
@@ -133,17 +178,16 @@ export function History({ tree, commit, close }) {
         const next = restore(await unlock(file, password));
         if (
           confirm(
-            "Replace the current tree with " +
-              next.title +
-              " (" +
-              next.people.length +
-              " people)?",
+            t("Replace the current tree with {title} ({count})?", {
+              title: next.title,
+              count: count(next.people.length, "people"),
+            }),
           )
         )
           commit(next);
       } else {
         if (password !== data.get("repeat"))
-          throw Error("Passwords do not match.");
+          throw Error(t("Passwords do not match."));
         const url = URL.createObjectURL(
           await lock(await backup(tree), password),
         );
@@ -153,44 +197,47 @@ export function History({ tree, commit, close }) {
           "Kinora-" + new Date().toISOString().slice(0, 10) + ".kinora";
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 30000);
-        e.target.reset();
+        form.reset();
       }
     } catch (err) {
-      fail(err.message);
+      fail(errorText(err instanceof Error ? err.message : String(err)));
     } finally {
       wait(false);
     }
   }
   return (
-    <Panel title="Backups" close={close}>
-      <h3>Encrypted file</h3>
+    <Panel title={t("Backups")} close={close}>
+      <h3>{t("Encrypted file")}</h3>
       <p>
-        Keep a copy outside this browser. You’ll need the password to restore
-        it. Regular JSON exports are unencrypted.
+        {t(
+          "Keep a copy outside this browser. You’ll need the password to restore it. Regular JSON exports are unencrypted.",
+        )}
       </p>
       <form onSubmit={submit} key={file?.name || "new"}>
         {file && (
           <div>
             {file.name}{" "}
             <button type="button" onClick={() => choose(null)}>
-              Cancel restore
+              {t("Cancel restore")}
             </button>
           </div>
         )}
         <label>
-          Password
+          {t("Password")}
           <input
             required
             name="password"
             type="password"
             minLength={file ? 1 : 10}
-            placeholder={file ? "Backup password" : "At least 10 characters"}
+            placeholder={
+              file ? t("Backup password") : t("At least 10 characters")
+            }
             autoComplete={file ? "current-password" : "new-password"}
           />
         </label>
         {!file && (
           <label>
-            Confirm password
+            {t("Confirm password")}
             <input
               required
               type="password"
@@ -203,46 +250,53 @@ export function History({ tree, commit, close }) {
         <button disabled={busy} className="primary">
           <LockKeyhole />
           {busy
-            ? "Working…"
+            ? t("Working…")
             : file
-              ? "Restore backup"
-              : "Download encrypted backup"}
+              ? t("Restore backup")
+              : t("Download encrypted backup")}
         </button>
       </form>
       {!file && (
         <label>
-          Restore an encrypted file
+          {t("Restore an encrypted file")}
           <input
             type="file"
             accept=".kinora,.bloodline"
-            onChange={(e) => choose(e.target.files[0])}
+            onChange={(e) => choose(e.target.files?.[0] ?? null)}
           />
         </label>
       )}
-      <h3>Local history</h3>
+      <h3>{t("Local history")}</h3>
       <p>
-        The last 20 versions before changes stay in this browser, unencrypted.
-        Clearing site data removes them.
+        {t(
+          "The last 20 versions before changes stay in this browser, unencrypted. Clearing site data removes them.",
+        )}
       </p>
       {rows === null ? (
-        <p>Reading history…</p>
+        <p>{t("Reading history…")}</p>
       ) : rows.length === 0 ? (
-        <p>No previous versions yet.</p>
+        <p>{t("No previous versions yet.")}</p>
       ) : (
         <>
           {rows.map(({ tree: old, time }, i) => (
             <div key={i} className={`row ${styles.version}`}>
               <div>
                 {old.title} ({old.people.length})<br />
-                <small>{new Date(time).toLocaleString()}</small>
+                <small>{new Date(time).toLocaleString(lang)}</small>
               </div>
               <button
                 onClick={() => {
-                  if (confirm("Restore this version of " + old.title + "?"))
+                  if (
+                    confirm(
+                      t("Restore this version of {title}?", {
+                        title: old.title,
+                      }),
+                    )
+                  )
                     commit(old);
                 }}
               >
-                Restore
+                {t("Restore")}
               </button>
             </div>
           ))}
@@ -251,7 +305,9 @@ export function History({ tree, commit, close }) {
             onClick={async () => {
               if (
                 confirm(
-                  "Permanently remove local backup history? Your current tree stays.",
+                  t(
+                    "Permanently remove local backup history? Your current tree stays.",
+                  ),
                 )
               ) {
                 await eraseHistory();
@@ -259,7 +315,7 @@ export function History({ tree, commit, close }) {
               }
             }}
           >
-            Delete local history
+            {t("Delete local history")}
           </button>
         </>
       )}

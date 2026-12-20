@@ -1,16 +1,27 @@
-const normalize = (s) =>
+import type { Geometry } from "geojson";
+type City = [
+  name: string,
+  country: string,
+  state: string,
+  lat: number,
+  lng: number,
+];
+type CityIndex = Map<string, City[]>;
+const normalize = (s: string) =>
   s.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
-const countries = new Intl.DisplayNames(["en"], { type: "region" });
-export function cityIndex(cities) {
-  const index = new Map();
+const countries = ["en", "ru", "tr"].map(
+  (lang) => new Intl.DisplayNames(lang, { type: "region" }),
+);
+export function cityIndex(cities: City[]) {
+  const index: CityIndex = new Map();
   for (const row of cities) {
     const key = normalize(row[0]);
     if (!index.has(key)) index.set(key, []);
-    index.get(key).push(row);
+    index.get(key)!.push(row);
   }
   return index;
 }
-export function locate(index, place) {
+export function locate(index: CityIndex, place: string) {
   const [city, ...parts] = normalize(place)
     .split(",")
     .map((s) => s.trim())
@@ -19,7 +30,7 @@ export function locate(index, place) {
     const names = [
       country,
       state,
-      countries.of(country),
+      ...countries.map((names) => names.of(country) ?? ""),
       ...(country === "US"
         ? ["USA"]
         : country === "GB"
@@ -34,7 +45,7 @@ export function locate(index, place) {
 
 // World Atlas joins some coastlines at ±180°. Leaflet draws straight
 // segments in projected space, so close each half at its own map edge.
-export function splitDateLine(geometry) {
+export function splitDateLine(geometry: Geometry) {
   if (geometry.type !== "MultiPolygon") return geometry;
   const coordinates = geometry.coordinates.flatMap((polygon) => {
     const [ring] = polygon;
@@ -58,7 +69,7 @@ export function splitDateLine(geometry) {
           ([x, y], i, list) =>
             !i || x !== list[i - 1][0] || y !== list[i - 1][1],
         );
-      if (part[0][0] !== part.at(-1)[0] || part[0][1] !== part.at(-1)[1])
+      if (part[0][0] !== part.at(-1)![0] || part[0][1] !== part.at(-1)![1])
         part.push(part[0]);
       return [part];
     });

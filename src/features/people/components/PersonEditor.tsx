@@ -1,14 +1,18 @@
+import type { Person } from "@/domain/people/person.mts";
+import type { Place } from "@/domain/people/person.mts";
+import type { BirthParts } from "@/domain/people/dates.mts";
+import { useLanguage } from "@/i18n/LanguageProvider.tsx";
 import styles from "./PersonEditor.module.css";
 import React, { useState, useEffect, useMemo } from "react";
 import { Portrait } from "@/shared/components/Portrait.tsx";
 import {
   decodePhoto,
   PhotoCrop,
-} from "@/features/people/components/PhotoCrop.jsx";
+} from "@/features/people/components/PhotoCrop.tsx";
 import { EthnicityInput } from "./EthnicityInput.tsx";
-import { ParentPicker } from "@/features/people/components/ParentPicker.jsx";
-import { BirthInput } from "@/features/people/components/BirthInput.jsx";
-import { birthParts, birthValue, dateLabel } from "@/domain/people/dates.mts";
+import { ParentPicker } from "@/features/people/components/ParentPicker.tsx";
+import { BirthInput } from "@/features/people/components/BirthInput.tsx";
+import { birthParts, birthValue } from "@/domain/people/dates.mts";
 import {
   automaticHusbands,
   displayName as name,
@@ -23,21 +27,30 @@ export function PersonEditor({
   save,
   remove,
   viewFamily,
+}: {
+  initial: Person;
+  people: Person[];
+  close: () => void;
+  save: (person: Person) => void;
+  remove: (person: Person) => void;
+  viewFamily: (id: string) => void;
 }) {
-  const form = React.useRef(null);
+  const { t, dateLabel, errorText } = useLanguage();
+
+  const form = React.useRef<HTMLFormElement>(null);
   const dirty = React.useRef(false);
   const [uploading, setUploading] = useState(false);
-  const [cropImage, setCropImage] = useState(null);
+  const [cropImage, setCropImage] = useState<ImageBitmap | null>(null);
   useEffect(() => () => cropImage?.close(), [cropImage]);
   function close() {
     if (
       !dirty.current ||
-      confirm("Discard your unsaved changes to this profile?")
+      confirm(t("Discard your unsaved changes to this profile?"))
     )
       dismiss();
   }
   useEffect(() => {
-    function warn(e) {
+    function warn(e: BeforeUnloadEvent) {
       if (dirty.current) {
         e.preventDefault();
         e.returnValue = true;
@@ -46,11 +59,11 @@ export function PersonEditor({
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, []);
-  function invalid(id, message) {
+  function invalid(id: string, message: string) {
     fail({ id, message });
-    const control = form.current.querySelector(
+    const control = form.current?.querySelector<HTMLElement>(
       id === "birth"
-        ? "fieldset[name=birth] input, fieldset[name=birth] select[aria-label=Day]"
+        ? "fieldset[name=birth] input, fieldset[name=birth] select[name=day]"
         : "[name=" + id + "]",
     );
     if (control) {
@@ -64,36 +77,37 @@ export function PersonEditor({
   }
   function clearError() {
     if (!error) return;
-    const node = form.current.querySelector("[aria-invalid]");
+    const node = form.current?.querySelector<HTMLElement>("[aria-invalid]");
     node?.removeAttribute("aria-invalid");
     node?.removeAttribute("aria-describedby");
     fail(null);
   }
-  const feedback = (id) =>
+  const feedback = (id: string) =>
     error?.id === id && (
       <small role="alert" id="profileError">
-        {error.message}
+        {errorText(error.message)}
       </small>
     );
 
-  const [birth, updateBirth] = useState(() => ({
+  const [birth, updateBirth] = useState<BirthParts>(() => ({
     ...birthParts(initial.date),
     ...(!initial.date ? { mode: "exact" } : {}),
   }));
   const [p, set] = useState(initial),
-    [error, fail] = useState("");
-  function selectParent(index, id) {
+    [error, fail] = useState<{ id: string; message: string } | null>(null);
+  function selectParent(index: number, id: string) {
     const parents = [...p.parents];
     parents[index] = id;
     dirty.current = true;
     clearError();
     set({ ...p, parents });
   }
-  const field = (k) => ({
+  const field = (k: keyof typeof fields | "first" | "last") => ({
     value: p[k] ?? "",
-    onChange: (e) => set({ ...p, [k]: e.target.value }),
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      set({ ...p, [k]: e.target.value }),
   });
-  async function upload(file) {
+  async function upload(file?: File) {
     if (!file) return;
     setUploading(true);
     try {
@@ -104,7 +118,7 @@ export function PersonEditor({
       if (form.current)
         invalid(
           "photo",
-          "Could not read this photo. Choose a valid image file.",
+          t("Could not read this photo. Choose a valid image file."),
         );
     } finally {
       setUploading(false);
@@ -148,7 +162,11 @@ export function PersonEditor({
       <form
         ref={form}
         onChange={(event) => {
-          if (event.target.name !== "photo") dirty.current = true;
+          if (!(
+            event.target instanceof HTMLInputElement &&
+            event.target.name === "photo"
+          ))
+            dirty.current = true;
           clearError();
         }}
         onSubmit={(e) => {
@@ -169,44 +187,48 @@ export function PersonEditor({
           if (!next.first && !next.last)
             return invalid(
               "first",
-              "Enter a first name, last name, or nickname.",
+              t("Enter a first name, last name, or nickname."),
             );
           try {
             if (next.pins)
               next.pins = Object.fromEntries(
                 Object.entries(next.pins).filter(
-                  ([key]) => initial[key] === next[key],
+                  ([key]) => initial[key as Place] === next[key as Place],
                 ),
               );
             try {
               profile(next);
             } catch (err) {
+              if (!(err instanceof Error)) throw err;
               return invalid(
                 err.message.includes("death") ? "death" : "birth",
                 err.message,
               );
             }
-            for (const key of ["tukhum", "ethnicity"]) {
+            for (const key of ["tukhum", "ethnicity"] as const) {
               const value = next[key]?.trim();
               if (value) next[key] = value;
               else delete next[key];
             }
             save(next);
           } catch (err) {
+            if (!(err instanceof Error)) throw err;
             invalid("parent", err.message);
           }
         }}
       >
         <div className="row">
-          <h2 id="panel-title">{editing ? "Edit person" : "Add person"}</h2>
-          <button type="button" aria-label="Close" onClick={close}>
+          <h2 id="panel-title">
+            {editing ? t("Edit person") : t("Add person")}
+          </h2>
+          <button type="button" aria-label={t("Close")} onClick={close}>
             <X />
           </button>
         </div>
         <div className={`row ${styles.profile}`}>
           <Portrait p={p} />
           <label className="outline">
-            <Camera /> Upload photo
+            <Camera /> {t("Upload photo")}
             <input
               name="photo"
               className={styles.photoFile}
@@ -214,7 +236,7 @@ export function PersonEditor({
               accept="image/*,.heic,.heif,image/heic,image/heif"
               disabled={uploading}
               onChange={(e) => {
-                upload(e.target.files[0]);
+                upload(e.target.files?.[0]);
                 e.target.value = "";
               }}
             />
@@ -227,7 +249,7 @@ export function PersonEditor({
                 set({ ...p, photo: "" });
               }}
             >
-              Remove
+              {t("Remove")}
             </button>
           )}
         </div>
@@ -239,36 +261,38 @@ export function PersonEditor({
             onClick={() => {
               if (
                 !dirty.current ||
-                confirm("Discard unsaved changes and open this bloodline?")
+                confirm(t("Discard unsaved changes and open this bloodline?"))
               )
                 viewFamily(initial.id);
             }}
           >
-            <Network size={17} /> Show bloodline
+            <Network size={17} /> {t("Show bloodline")}
           </button>
         )}
         <div className="row">
-          {["first", "last"].map((k) => (
+          {(["first", "last"] as const).map((k) => (
             <label key={k}>
-              {k === "first" ? "First" : "Last"} name
+              {k === "first" ? t("First name") : t("Last name")}
               <input name={k} maxLength={50} {...field(k)} />
             </label>
           ))}
         </div>
         {feedback("first") || (
           <small className={styles.hint}>
-            One name is enough. You can use a nickname.
+            {t("One name is enough. You can use a nickname.")}
           </small>
         )}
         <BirthInput value={birth} onChange={updateBirth} />
         {feedback("birth")}
         <fieldset className={styles.sexToggle}>
           <legend>
-            Sex
-            {!editing && p.sex === "Male" && <small> · Male by default</small>}
+            {t("Sex")}
+            {!editing && p.sex === "Male" && (
+              <small> {t("· Male by default")}</small>
+            )}
           </legend>
           <div>
-            {["Male", "Female"].map((sex) => {
+            {(["Male", "Female"] as const).map((sex) => {
               const Icon = sex === "Male" ? Mars : Venus;
               return (
                 <label key={sex}>
@@ -281,7 +305,7 @@ export function PersonEditor({
                   />
                   <span>
                     <Icon size={17} />
-                    {sex}
+                    {t(sex)}
                   </span>
                 </label>
               );
@@ -291,7 +315,7 @@ export function PersonEditor({
         {p.sex === "Female" && (
           <>
             <label>
-              Husband
+              {t("Husband")}
               <select
                 name="husbandId"
                 value={p.husbandId === undefined ? "" : (p.husbandId ?? "own:")}
@@ -305,10 +329,10 @@ export function PersonEditor({
               >
                 <option value="">
                   {automatic
-                    ? "Automatic · " + name(automatic)
-                    : "Automatic · single male co-parent"}
+                    ? t("Automatic ·") + " " + name(automatic)
+                    : t("Automatic · single male co-parent")}
                 </option>
-                <option value="own:">Use own surname</option>
+                <option value="own:">{t("Use own surname")}</option>
                 {people
                   .filter(
                     (person) =>
@@ -326,7 +350,7 @@ export function PersonEditor({
               </select>
             </label>
             <label>
-              Maiden name
+              {t("Maiden name")}
               <input
                 name="maidenName"
                 maxLength={50}
@@ -336,12 +360,12 @@ export function PersonEditor({
             </label>
             {husband?.last && (
               <small className={styles.hint}>
-                Married surname · {husband.last}
+                {t("Married surname ·")} {husband.last}
               </small>
             )}
           </>
         )}
-        <h3>Parents</h3>
+        <h3>{t("Parents")}</h3>
         {[0, 1].map((i) => (
           <ParentPicker
             key={i}
@@ -353,7 +377,7 @@ export function PersonEditor({
         ))}
         {feedback("parent")}
         <details open>
-          <summary>Life and heritage</summary>
+          <summary>{t("Life and heritage")}</summary>
           <label className={styles.check}>
             <input
               type="checkbox"
@@ -366,9 +390,10 @@ export function PersonEditor({
                 })
               }
             />
-            Deceased
+            {t("Deceased")}
           </label>
-          {Object.entries(fields).map(([key, label]) => {
+          {(Object.keys(fields) as (keyof typeof fields)[]).map((key) => {
+            const label = fields[key];
             if (key === "maidenName") return null;
             if (key === "ethnicity")
               return (
@@ -388,20 +413,22 @@ export function PersonEditor({
             if (key.startsWith("death") && !p.deceased) return null;
             return (
               <label key={key}>
-                {label}
+                {t(label)}
                 {["biography", "sources", "heritage"].includes(key) ? (
                   <textarea rows={3} {...field(key)} />
                 ) : (
                   <input
                     name={key}
                     placeholder={
-                      inherited ? inherited + " (from father)" : undefined
+                      inherited
+                        ? inherited + " " + t("(from father)")
+                        : undefined
                     }
                     aria-description={
                       inherited
-                        ? "Leave blank to inherit " +
-                          inherited +
-                          " from the father."
+                        ? t("Leave blank to inherit {value} from the father.", {
+                            value: inherited,
+                          })
                         : undefined
                     }
                     type={key === "death" ? "date" : "text"}
@@ -417,18 +444,18 @@ export function PersonEditor({
         <div className="row">
           {editing && (
             <button className="delete" type="button" onClick={() => remove(p)}>
-              <Trash2 /> Delete
+              <Trash2 /> {t("Delete")}
             </button>
           )}
           <button type="button" onClick={close}>
-            Cancel
+            {t("Cancel")}
           </button>
           <button disabled={uploading} className="primary">
             {uploading
-              ? "Loading photo…"
+              ? t("Loading photo…")
               : editing
-                ? "Save changes"
-                : "Add person"}
+                ? t("Save changes")
+                : t("Add person")}
           </button>
         </div>
       </form>

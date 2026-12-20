@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider.tsx";
 import styles from "./FamilyTree.module.css";
 import React from "react";
 import { ViewportPortal } from "@xyflow/react";
@@ -13,6 +14,8 @@ export function TreeConnections({
   hidden,
   zoom,
 }: Connections & { zoom: number }) {
+  const { t } = useLanguage();
+
   return (
     <ViewportPortal>
       <svg
@@ -39,9 +42,15 @@ export function TreeConnections({
           key={i}
           role="img"
           aria-label={
-            hidden ? "Co-parents" : "Parents of " + children.join(", ")
+            hidden
+              ? t("Co-parents")
+              : t("Parents of") + " " + children.join(", ")
           }
-          title={hidden ? "Co-parents" : "Parents of " + children.join(", ")}
+          title={
+            hidden
+              ? t("Co-parents")
+              : t("Parents of") + " " + children.join(", ")
+          }
           className={styles.junction}
           style={{
             left: x,

@@ -1,9 +1,9 @@
+import { useLanguage } from "@/i18n/LanguageProvider.tsx";
 import type { TreeView } from "@/features/tree/hooks/useTreeView.ts";
 import styles from "./Directory.module.css";
 import React from "react";
 import { Portrait } from "@/shared/components/Portrait.tsx";
 import { displayName as name } from "@/domain/people/names.mts";
-import { dateLabel } from "@/domain/people/dates.mts";
 import {
   CalendarDays,
   MapPinned,
@@ -29,33 +29,35 @@ export function Directory({
   collapsed: boolean;
   show: (panel: "finder" | "calendar" | "map") => void;
 }) {
+  const { t, dateLabel, lang } = useLanguage();
+
   const filtered = visible
     .filter((p) =>
       [name(p), p.first, p.maidenName, p.otherNames, p.birthplace, p.tukhum]
         .join(" ")
-        .toLowerCase()
-        .includes(term.toLowerCase()),
+        .toLocaleLowerCase(lang)
+        .includes(term.toLocaleLowerCase(lang)),
     )
-    .sort((a, b) => name(a).localeCompare(name(b)));
+    .sort((a, b) => name(a).localeCompare(name(b), lang));
   const directoryContent = (
     <div className={styles.directory}>
       <div className={styles.wordmark}>
         <Sprout size={33} />
         Kinora
-        <button aria-label="Close directory" onClick={close}>
+        <button aria-label={t("Close directory")} onClick={close}>
           <X />
         </button>
       </div>
-      <nav aria-label="Family views">
+      <nav aria-label={t("Family views")}>
         <button aria-current="page" onClick={home}>
           <Network />
-          Family tree
+          {t("Family tree")}
         </button>
         {(
           [
-            [CalendarDays, "Calendar", "calendar"],
-            [MapPinned, "Map", "map"],
-            [Route, "Relationships", "finder"],
+            [CalendarDays, t("Calendar"), "calendar"],
+            [MapPinned, t("Map"), "map"],
+            [Route, t("Relationships"), "finder"],
           ] as const
         ).map(([Icon, label, key]) => (
           <button
@@ -71,14 +73,14 @@ export function Directory({
         ))}
       </nav>
       <div className={styles.peopleHeading}>
-        People <span>{visible.length}</span>
+        {t("People")} <span>{visible.length}</span>
       </div>
       <label className={styles.find}>
         <Search size={17} />
         <input
           type="search"
-          aria-label="Search people"
-          placeholder="Name or tukhum"
+          aria-label={t("Search people")}
+          placeholder={t("Name or tukhum")}
           value={term}
           onChange={(e) => filterPeople(e.target.value)}
           onKeyDown={(e) => {
@@ -102,7 +104,9 @@ export function Directory({
         ))}
         {!filtered.length && (
           <p>
-            {visible.length ? "No relatives found" : "Add a person to begin."}
+            {visible.length
+              ? t("No relatives found")
+              : t("Add a person to begin.")}
           </p>
         )}
       </div>
@@ -116,7 +120,7 @@ export function Directory({
       {directory && (
         <dialog
           className={styles.drawer}
-          aria-label="Family directory"
+          aria-label={t("Family directory")}
           ref={(el) => {
             if (el && !el.open) el.showModal();
           }}

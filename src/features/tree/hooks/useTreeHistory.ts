@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider.tsx";
 import { useState } from "react";
 import type { FamilyTree, Person, Place } from "@/domain/people/person.mts";
 import { removePerson } from "@/domain/family/tree.mts";
@@ -7,6 +8,8 @@ import { loadTree, saveTree } from "@/services/storage.mts";
 import { startHistory, transition } from "../treeHistory.mts";
 
 export function useTreeHistory(onSaved: (tree: FamilyTree) => void) {
+  const { t } = useLanguage();
+
   const [history, setHistory] = useState(() =>
     startHistory(loadTree() ?? demoFamily),
   );
@@ -19,12 +22,14 @@ export function useTreeHistory(onSaved: (tree: FamilyTree) => void) {
     try {
       saveTree(next.tree);
     } catch {
-      alert("Browser storage is full. Remove a photo and try again.");
+      alert(t("Browser storage is full. Remove a photo and try again."));
       return false;
     }
     snapshot(tree).catch(() =>
       alert(
-        "Tree saved, but local backup failed. Download a backup from Backups.",
+        t(
+          "Tree saved, but local backup failed. Download a backup from Backups.",
+        ),
       ),
     );
     setHistory(next);
@@ -52,7 +57,7 @@ export function useTreeHistory(onSaved: (tree: FamilyTree) => void) {
     savePin,
     remove: (id: string) =>
       commit({ ...tree, people: removePerson(people, id) }),
-    clear: () => commit({ title: "My Family", people: [] }),
+    clear: () => commit({ title: t("My Family"), people: [] }),
     undo: past.length ? () => apply("undo") : undefined,
     redo: future.length ? () => apply("redo") : undefined,
   };

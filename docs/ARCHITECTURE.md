@@ -19,7 +19,7 @@ Undo retains 30 steps in memory. Reloading starts a fresh undo stack. IndexedDB 
 
 [Transfer](../src/services/transfer.mts) embeds bundled portraits for version 1 JSON files and validates imported records. The header exports the current view. Backups use the full tree. [Structure-only export](../src/features/export/structure.mts) rebuilds records from an explicit allowlist and replaces original IDs with numbers. Keep new personal fields out of this path.
 
-[PDF and PNG rendering](../src/features/export/printTree.js) uses the layout engine with print dimensions, independent of canvas zoom. Test both layout modes when changing card sizes or connector routing.
+[PDF and PNG rendering](../src/features/export/printTree.ts) uses the layout engine with print dimensions, independent of canvas zoom. Test both layout modes when changing card sizes or connector routing.
 
 ## Verification
 

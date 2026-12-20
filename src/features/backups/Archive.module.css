@@ -45,3 +45,6 @@
     padding: 14px;
   }
 }
+.archive button {
+  white-space: normal;
+}

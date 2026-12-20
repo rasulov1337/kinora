@@ -1,5 +1,10 @@
 import type { Person } from "../people/person.mts";
-export function connection(people: Person[], from: string, to: string) {
+export function connection(
+  people: Person[],
+  from: string,
+  to: string,
+  format = relationshipLabel,
+) {
   const index = new Map(people.map((p) => [p.id, p]));
   if (!index.has(from) || !index.has(to) || from === to) return null;
   function walk(root: string, neighbors: (id: string) => string[]) {
@@ -43,7 +48,7 @@ export function connection(people: Person[], from: string, to: string) {
     down = b.get(common)!.length - 1;
   return {
     path,
-    label: relationshipLabel(index.get(from)!, index.get(to)!, up, down),
+    label: format(index.get(from)!, index.get(to)!, up, down),
   };
 }
 

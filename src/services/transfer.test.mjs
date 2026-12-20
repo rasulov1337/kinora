@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { familyScope } from "../domain/family/bloodline.mts";
 import { restore, backup } from "./transfer.mts";
-import { cityIndex, locate } from "../features/map/places.mjs";
+import { cityIndex, locate } from "../features/map/places.mts";
 import {
   anniversaries,
   birthParts,

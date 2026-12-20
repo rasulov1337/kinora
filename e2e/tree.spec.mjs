@@ -455,3 +455,97 @@ test("desktop sidebar can be hidden and restored without losing the phone drawer
   await expect(search).toBeVisible();
   expect(await tree.boundingBox()).toEqual(before);
 });
+
+for (const [
+  code,
+  menu,
+  language,
+  add,
+  edit,
+  first,
+  save,
+  bloodline,
+  father,
+  exit,
+  drawer,
+  calendar,
+  events,
+  map,
+  places,
+] of [
+  [
+    "ru",
+    "Меню древа",
+    "Язык",
+    "Добавить",
+    "Изменить",
+    "Имя",
+    "Сохранить изменения",
+    "Показать кровных родственников",
+    "Отец",
+    "Всё древо",
+    "Люди и разделы",
+    "Календарь",
+    "Тип события",
+    "Карта",
+    "Тип места",
+  ],
+  [
+    "tr",
+    "Ağaç ayarları",
+    "Dil",
+    "Kişi ekle",
+    "Düzenle",
+    "Ad",
+    "Değişiklikleri kaydet",
+    "Kan bağı olanları göster",
+    "Baba",
+    "Çık",
+    "Kişiler ve aile görünümleri",
+    "Takvim",
+    "Etkinlik türü",
+    "Harita",
+    "Yer türü",
+  ],
+]) {
+  test(
+    code + " persists across reload and keeps editable data intact",
+    async ({ page }, info) => {
+      await button(page, "Tree options").click();
+      await page.getByRole("combobox", { name: "Language" }).selectOption(code);
+      await expect(page.locator("html")).toHaveAttribute("lang", code);
+      await expect(page.getByRole("combobox", { name: language })).toHaveValue(
+        code,
+      );
+      await page.reload();
+      await expect(button(page, add)).toBeInViewport({ ratio: 0.99 });
+      await page.getByTitle(edit + " Emma Bennett", { exact: true }).click();
+      await page.getByLabel(first, { exact: true }).fill("İpek Анна");
+      await button(page, save).click();
+      const person = page.getByTitle(edit + " İpek Анна Bennett", {
+        exact: true,
+      });
+      await person.click();
+      await button(page, bloodline).click();
+      await expect(
+        page.getByRole("main").getByText(father, { exact: true }),
+      ).toBeVisible();
+      await button(page, exit).click();
+      for (const [section, control] of [
+        [calendar, events],
+        [map, places],
+      ]) {
+        if (info.project.name === "phone") await button(page, drawer).click();
+        await button(page, section).click();
+        await expect(
+          page.getByRole("combobox", { name: control }),
+        ).toBeVisible();
+        await page.keyboard.press("Escape");
+      }
+      await button(page, menu).click();
+      await page.getByRole("combobox", { name: language }).selectOption("en");
+      await expect(card(page, "İpek Анна")).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    },
+  );
+}

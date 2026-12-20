@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider.tsx";
 import styles from "./TreeControls.module.css";
 import React from "react";
 import { IconButton } from "@/shared/components/IconButton.tsx";
@@ -15,6 +16,8 @@ export function TreeControls({
   redo?: () => void;
   home: () => void;
 }) {
+  const { t } = useLanguage();
+
   const flow = useReactFlow();
   const { zoom } = useViewport();
   return (
@@ -26,33 +29,37 @@ export function TreeControls({
       }
     >
       {!hidden && (
-        <section aria-label="Tree controls">
+        <section aria-label={t("Tree controls")}>
           <IconButton
-            label="Undo"
+            label={t("Undo")}
             icon={Undo2}
             onClick={undo}
             disabled={!undo}
           />
           <IconButton
-            label="Redo"
+            label={t("Redo")}
             icon={Redo2}
             onClick={redo}
             disabled={!redo}
           />
         </section>
       )}
-      <section aria-label="Zoom controls">
+      <section aria-label={t("Zoom controls")}>
         <IconButton
-          label="Zoom out"
+          label={t("Zoom out")}
           icon={Minus}
           onClick={() => flow.zoomOut()}
         />
         <small>{Math.round(zoom * 100)}%</small>
-        <IconButton label="Zoom in" icon={Plus} onClick={() => flow.zoomIn()} />
+        <IconButton
+          label={t("Zoom in")}
+          icon={Plus}
+          onClick={() => flow.zoomIn()}
+        />
         <i />
-        <button title="Fit tree" onClick={home}>
+        <button title={t("Fit tree")} onClick={home}>
           <Maximize />
-          Fit
+          {t("Fit")}
         </button>
       </section>
     </footer>

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider.tsx";
 import styles from "./App.module.css";
 import { useState, useEffect } from "react";
 import {
@@ -11,16 +12,18 @@ import { useTreeHistory } from "@/features/tree/hooks/useTreeHistory.ts";
 import { useTreeView, type Route } from "@/features/tree/hooks/useTreeView.ts";
 import { TreeHeader } from "./TreeHeader.tsx";
 import { Directory } from "@/features/directory/Directory.tsx";
-import { PersonEditor } from "@/features/people/components/PersonEditor.jsx";
+import { PersonEditor } from "@/features/people/components/PersonEditor.tsx";
 import { FamilyTree } from "@/features/tree/components/FamilyTree.tsx";
 import { FamilyViewBar } from "@/features/tree/components/FamilyViewBar.tsx";
 import { ClearTreeDialog } from "@/features/tree/components/ClearTreeDialog.tsx";
 import { TreeControls } from "@/features/tree/components/TreeControls.tsx";
-import { FamilyView } from "@/features/calendar/FamilyViews.jsx";
-import { History, Finder } from "@/features/backups/Archive.jsx";
+import { FamilyView } from "@/features/calendar/FamilyViews.tsx";
+import { History, Finder } from "@/features/backups/Archive.tsx";
 
 type Panel = "clear" | "calendar" | "map" | "history" | "finder";
 export function App() {
+  const { t } = useLanguage();
+
   const [collapsed, setCollapsed] = useState(loadSidebarCollapsed);
   function toggleSidebar() {
     setCollapsed(!collapsed);
@@ -93,7 +96,9 @@ export function App() {
       <div role="status" className={styles.saved}>
         {saved &&
           !hidden &&
-          "Saved " + name(displayed.get(saved.id)!) + " in this browser"}
+          t("Saved {name} in this browser", {
+            name: name(displayed.get(saved.id)!),
+          })}
       </div>
       <TreeControls hidden={hidden} home={home} undo={undo} redo={redo} />
       {panel === "clear" && (
@@ -129,7 +134,7 @@ export function App() {
       {route && (
         <section className={styles.route}>
           {route.label}
-          <button aria-label="Clear relationship" onClick={clearRoute}>
+          <button aria-label={t("Clear relationship")} onClick={clearRoute}>
             <X />
           </button>
         </section>
@@ -144,7 +149,9 @@ export function App() {
             if (history.savePerson(p)) notify(p);
           }}
           remove={(p: Person) => {
-            if (confirm("Delete " + name(displayed.get(p.id)!) + "?"))
+            if (
+              confirm(t("Delete {name}?", { name: name(displayed.get(p.id)!) }))
+            )
               history.remove(p.id);
           }}
         />

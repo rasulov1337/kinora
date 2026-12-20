@@ -121,3 +121,13 @@
   color: var(--accent);
   font-size: 14px;
 }
+.editor button {
+  white-space: normal;
+}
+
+.editor form {
+  grid-template-columns: minmax(0, 1fr);
+}
+.editor .profile :global(.outline) {
+  white-space: normal;
+}

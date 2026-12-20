@@ -16,6 +16,7 @@
 }
 .viewBar select {
   width: auto;
+  min-width: 0;
   font-weight: 700;
 }
 .viewBar button[role="switch"] {
@@ -26,6 +27,9 @@
 .viewBar button {
   margin-left: auto;
   color: var(--accent);
+}
+.short {
+  display: none;
 }
 @media (max-width: 600px) {
   .viewBar {
@@ -38,7 +42,10 @@
     padding: 9px 4px;
     gap: 2px;
   }
-  .viewBar .prefix,
+  .viewBar .short {
+    display: inline;
+  }
+  .viewBar .full,
   .viewBar button svg {
     display: none;
   }

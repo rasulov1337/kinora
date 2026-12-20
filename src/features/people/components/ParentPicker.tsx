@@ -1,19 +1,32 @@
+import type { Person } from "@/domain/people/person.mts";
+import { useLanguage } from "@/i18n/LanguageProvider.tsx";
 import styles from "./ParentPicker.module.css";
 import { displayName } from "@/domain/people/names.mts";
 import { photoUrl } from "@/services/transfer.mts";
 import React, { useId, useRef, useState, useEffect, useMemo } from "react";
 import { Search, X, Check } from "lucide-react";
-import { dateLabel } from "@/domain/people/dates.mts";
 import { parentOptions } from "@/domain/family/parents.mts";
 
-export function ParentPicker({ people, child, index, onSelect }) {
+export function ParentPicker({
+  people,
+  child,
+  index,
+  onSelect,
+}: {
+  people: Person[];
+  child: Person;
+  index: number;
+  onSelect: (id: string) => void;
+}) {
+  const { t, dateLabel } = useLanguage();
+
   const id = useId(),
-    input = useRef(null),
-    list = useRef(null);
+    input = useRef<HTMLInputElement>(null),
+    list = useRef<HTMLDivElement>(null);
   const [open, show] = useState(false),
     [query, search] = useState(""),
     [active, highlight] = useState(0);
-  const label = "Parent " + (index + 1);
+  const label = t("Parent") + " " + (index + 1);
   const current = people.find((p) => p.id === child.parents[index]);
   const results = useMemo(
     () =>
@@ -25,21 +38,21 @@ export function ParentPicker({ people, child, index, onSelect }) {
     search("");
     highlight(0);
   }
-  function choose(value) {
+  function choose(value: string) {
     if (value !== (current?.id || "")) onSelect(value);
-    input.current.focus();
+    input.current?.focus();
     close();
   }
   useEffect(() => {
-    if (open) list.current.scrollIntoView({ block: "nearest" });
+    if (open) list.current?.scrollIntoView({ block: "nearest" });
   }, [open]);
   useEffect(() => {
     if (open)
       list.current
-        .querySelector("[data-active=true]")
+        ?.querySelector("[data-active=true]")
         ?.scrollIntoView({ block: "nearest" });
   }, [active, open, query]);
-  function keyDown(e) {
+  function keyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Escape" && open) {
       e.preventDefault();
       e.stopPropagation();
@@ -86,7 +99,7 @@ export function ParentPicker({ people, child, index, onSelect }) {
             results[active] ? id + "-" + active : undefined
           }
           placeholder={
-            current ? displayName(current) : "Search by name or tukhum"
+            current ? displayName(current) : t("Search by name or tukhum")
           }
           value={open ? query : current ? displayName(current) : ""}
           onFocus={() => show(true)}
@@ -102,7 +115,7 @@ export function ParentPicker({ people, child, index, onSelect }) {
         {current && (
           <button
             type="button"
-            aria-label={"Clear " + label}
+            aria-label={t("Clear") + " " + label}
             onClick={() => choose("")}
           >
             <X />
@@ -120,8 +133,8 @@ export function ParentPicker({ people, child, index, onSelect }) {
           {!results.length && (
             <p role="status">
               {query
-                ? "No relatives match this search."
-                : "No available relatives."}
+                ? t("No relatives match this search.")
+                : t("No available relatives.")}
             </p>
           )}
           {results.map(({ person, full, suggested }, i) => (
@@ -129,10 +142,10 @@ export function ParentPicker({ people, child, index, onSelect }) {
               {results[i - 1]?.suggested !== suggested && (
                 <div role="presentation" className={styles.parentGroup}>
                   {suggested
-                    ? "Suggested by surname"
+                    ? t("Suggested by surname")
                     : i
-                      ? "Other relatives"
-                      : "Relatives"}
+                      ? t("Other relatives")
+                      : t("Relatives")}
                 </div>
               )}
               <div

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider.tsx";
 import styles from "./FamilyTree.module.css";
 import React from "react";
 import { ReactFlow, useViewport } from "@xyflow/react";
@@ -21,6 +22,8 @@ export function FamilyTree({
   nodes: FamilyNode[];
   focusPerson: (id: string | null) => void;
 }) {
+  const { t } = useLanguage();
+
   const { zoom } = useViewport();
   return (
     <main
@@ -56,8 +59,10 @@ export function FamilyTree({
       {!nodes.length && (
         <div className={styles.empty}>
           <TreeDeciduous size={44} />
-          <h2>Start your family tree</h2>
-          <p>Choose Add person to begin, or import a Kinora JSON file.</p>
+          <h2>{t("Start your family tree")}</h2>
+          <p>
+            {t("Choose Add person to begin, or import a Kinora JSON file.")}
+          </p>
         </div>
       )}
     </main>

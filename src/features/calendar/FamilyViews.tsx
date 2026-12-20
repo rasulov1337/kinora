@@ -1,19 +1,20 @@
+import type { MapProps } from "@/features/map/MapView.tsx";
+import { useLanguage } from "@/i18n/LanguageProvider.tsx";
 import styles from "./FamilyViews.module.css";
 import { displayName } from "@/domain/people/names.mts";
-import React, { useState, lazy, Suspense } from "react";
+import { useState, lazy, Suspense } from "react";
 import { X, ChevronLeft, ChevronRight, Cake, Flower2 } from "lucide-react";
 import { anniversaries } from "@/domain/people/dates.mts";
-const MapView = lazy(() => import("@/features/map/MapView.jsx"));
-const months = Array.from({ length: 12 }, (_, i) =>
-  new Date(2024, i, 1).toLocaleString("en", { month: "long" }),
-);
-function Calendar({ people, edit }) {
+const MapView = lazy(() => import("@/features/map/MapView.tsx"));
+function Calendar({ people, edit }: Pick<MapProps, "people" | "edit">) {
+  const { t, months, weekdays, dayMonth } = useLanguage();
+
   const today = new Date();
   const [view, set] = useState(
       new Date(today.getFullYear(), today.getMonth(), 1),
     ),
     [filter, choose] = useState("All"),
-    [day, pick] = useState(null);
+    [day, pick] = useState<number | null>(null);
   const month = view.getMonth(),
     year = view.getFullYear();
   const events = anniversaries(people, year).filter(
@@ -24,7 +25,7 @@ function Calendar({ people, edit }) {
   const current = events.filter((e) => e.month === month + 1);
   const start = (view.getDay() + 6) % 7;
   const visible = day ? current.filter((e) => e.day === day) : current;
-  function go(m, y = year) {
+  function go(m: number, y = year) {
     set(new Date(y, m, 1));
     pick(null);
   }
@@ -32,18 +33,21 @@ function Calendar({ people, edit }) {
     <div className={styles.split}>
       <div className={styles.month}>
         <div className="row">
-          <button aria-label="Previous month" onClick={() => go(month - 1)}>
+          <button
+            aria-label={t("Previous month")}
+            onClick={() => go(month - 1)}
+          >
             <ChevronLeft />
           </button>
           <h2>
             {months[month]} {year}
           </h2>
-          <button aria-label="Next month" onClick={() => go(month + 1)}>
+          <button aria-label={t("Next month")} onClick={() => go(month + 1)}>
             <ChevronRight />
           </button>
         </div>
         <div className={styles.days}>
-          {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
+          {weekdays.map((d) => (
             <small key={d}>{d}</small>
           ))}
           {Array.from(
@@ -78,10 +82,10 @@ function Calendar({ people, edit }) {
         </div>
         <div className="row">
           <button onClick={() => go(today.getMonth(), today.getFullYear())}>
-            Today
+            {t("Today")}
           </button>
           <select
-            aria-label="Event type"
+            aria-label={t("Event type")}
             value={filter}
             onChange={(e) => {
               choose(e.target.value);
@@ -89,23 +93,29 @@ function Calendar({ people, edit }) {
             }}
           >
             {["All", "Birthdays", "Memorials"].map((s) => (
-              <option key={s}>{s}</option>
+              <option key={s} value={s}>
+                {t(s)}
+              </option>
             ))}
           </select>
         </div>
       </div>
       <aside>
-        <h3>{day ? months[month] + " " + day : "This month"}</h3>
+        <h3>{day ? dayMonth(month + 1, day) : t("This month")}</h3>
         {visible.length === 0 && (
-          <p>No events {day ? "on this day" : "this month"}.</p>
+          <p>
+            {day ? t("No events on this day.") : t("No events this month.")}
+          </p>
         )}
-        {day && <button onClick={() => pick(null)}>Show month</button>}
+        {day && <button onClick={() => pick(null)}>{t("Show month")}</button>}
         {visible.map((e) => (
           <Event key={e.person.id + e.type} event={e} edit={edit} />
         ))}
-        <h3>Full year</h3>
+        <h3>{t("Full year")}</h3>
         {!events.length && (
-          <p>Add birth or death dates to profiles to see anniversaries.</p>
+          <p>
+            {t("Add birth or death dates to profiles to see anniversaries.")}
+          </p>
         )}
         {events.map((e) => (
           <button
@@ -116,9 +126,7 @@ function Calendar({ people, edit }) {
               pick(e.day);
             }}
           >
-            <small>
-              {months[e.month - 1].slice(0, 3)} {e.day}
-            </small>
+            <small>{dayMonth(e.month, e.day)}</small>
             {e.type === "birthday" ? <Cake /> : <Flower2 />}
             {displayName(e.person)}
           </button>
@@ -127,7 +135,15 @@ function Calendar({ people, edit }) {
     </div>
   );
 }
-function Event({ event: e, edit }) {
+function Event({
+  event: e,
+  edit,
+}: {
+  event: ReturnType<typeof anniversaries>[number];
+  edit: MapProps["edit"];
+}) {
+  const { t, dayMonth, count, lang } = useLanguage();
+
   const p = e.person;
   return (
     <button className={styles.event} onClick={() => edit(p)}>
@@ -135,28 +151,36 @@ function Event({ event: e, edit }) {
       <div>
         {displayName(p)}
         <small>
-          {months[e.month - 1].slice(0, 3)} {e.day} ·{" "}
+          {dayMonth(e.month, e.day)} ·{" "}
           {e.type === "memorial"
             ? e.years
-              ? e.years +
-                " " +
-                (e.years === 1 ? "year" : "years") +
-                " since death"
-              : "Memorial"
+              ? count(e.years, "years") +
+                (lang === "ru"
+                  ? " со дня смерти"
+                  : lang === "tr"
+                    ? " önce vefat etti"
+                    : " since death")
+              : t("Memorial")
             : e.years === null
-              ? "Birthday"
+              ? t("Birthday")
               : p.deceased
-                ? "Born " + e.date.slice(0, 4)
+                ? t("Born") + " " + e.date.slice(0, 4)
                 : e.years
-                  ? "Turns " + e.years
-                  : "Birth"}
-          {e.leap ? " (Feb 29)" : ""}
+                  ? t("Turns") + " " + e.years
+                  : t("Birth")}
+          {e.leap ? " " + t("(Feb 29)") : ""}
         </small>
       </div>
     </button>
   );
 }
-export function FamilyView({ kind, close, ...props }) {
+export function FamilyView({
+  kind,
+  close,
+  ...props
+}: MapProps & { kind: "map" | "calendar"; close: () => void }) {
+  const { t } = useLanguage();
+
   return (
     <dialog
       className={styles.familyView}
@@ -168,14 +192,14 @@ export function FamilyView({ kind, close, ...props }) {
     >
       <div className="row">
         <h2 id="viewTitle">
-          {kind === "map" ? "Family map" : "Birthdays and memorials"}
+          {kind === "map" ? t("Family map") : t("Birthdays and memorials")}
         </h2>
-        <button aria-label="Close" onClick={close}>
+        <button aria-label={t("Close")} onClick={close}>
           <X />
         </button>
       </div>
       {kind === "map" ? (
-        <Suspense fallback={<p>Loading map…</p>}>
+        <Suspense fallback={<p>{t("Loading map…")}</p>}>
           <MapView {...props} />
         </Suspense>
       ) : (

@@ -1,7 +1,8 @@
+import { useLanguage } from "@/i18n/LanguageProvider.tsx";
 import styles from "./PhotoCrop.module.css";
-import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
-export async function decodePhoto(file) {
+export async function decodePhoto(file: File) {
   try {
     return await createImageBitmap(file);
   } catch (error) {
@@ -13,11 +14,25 @@ export async function decodePhoto(file) {
 }
 
 const portraitSize = 256;
-const clamp = (value) => Math.max(0, Math.min(1, value));
+const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
-export function PhotoCrop({ image, onCancel, onApply }) {
-  const canvas = useRef(null);
-  const pointer = useRef(null);
+export function PhotoCrop({
+  image,
+  onCancel,
+  onApply,
+}: {
+  image: ImageBitmap;
+  onCancel: () => void;
+  onApply: (photo: string) => void;
+}) {
+  const { t } = useLanguage();
+
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const pointer = useRef<{
+    clientX: number;
+    clientY: number;
+    position: { x: number; y: number };
+  } | null>(null);
   const [zoom, setZoom] = useState(1);
   const [position, setPosition] = useState({ x: 0.5, y: 0.5 });
   const shortSide = Math.min(image.width, image.height);
@@ -27,10 +42,10 @@ export function PhotoCrop({ image, onCancel, onApply }) {
   const travelY = image.height - size;
   const x = travelX * position.x;
   const y = travelY * position.y;
-  function changeZoom(next) {
+  function changeZoom(next: number) {
     // Keep the same point under the center until an image edge is reached.
     const nextSize = shortSide / next;
-    function recenter(origin, length) {
+    function recenter(origin: number, length: number) {
       const travel = length - nextSize;
       return travel ? clamp((origin + (size - nextSize) / 2) / travel) : 0.5;
     }
@@ -39,8 +54,9 @@ export function PhotoCrop({ image, onCancel, onApply }) {
   }
 
   const drawCrop = useCallback(
-    (target) => {
+    (target: HTMLCanvasElement) => {
       const ctx = target.getContext("2d");
+      if (!ctx) throw Error("Canvas unavailable");
       ctx.fillStyle = "#fff";
       ctx.fillRect(0, 0, target.width, target.height);
       ctx.imageSmoothingQuality = "high";
@@ -50,7 +66,7 @@ export function PhotoCrop({ image, onCancel, onApply }) {
   );
 
   useLayoutEffect(() => {
-    drawCrop(canvas.current);
+    if (canvas.current) drawCrop(canvas.current);
   }, [drawCrop]);
 
   function apply() {
@@ -74,11 +90,11 @@ export function PhotoCrop({ image, onCancel, onApply }) {
       }}
     >
       <div className={styles.photoCropContent}>
-        <h2 id="photoCropTitle">Crop profile photo</h2>
+        <h2 id="photoCropTitle">{t("Crop profile photo")}</h2>
         <p>
           {maxZoom > 1
-            ? "Drag the photo to position it. Zoom in for a closer crop."
-            : "This photo is already at full resolution for the portrait."}
+            ? t("Drag the photo to position it. Zoom in for a closer crop.")
+            : t("This photo is already at full resolution for the portrait.")}
         </p>
         <div className={styles.photoCropPreview}>
           <canvas
@@ -86,7 +102,7 @@ export function PhotoCrop({ image, onCancel, onApply }) {
             width={880}
             height={880}
             role="img"
-            aria-label="Cropped portrait preview"
+            aria-label={t("Cropped portrait preview")}
             onPointerDown={(event) => {
               if (!event.isPrimary || event.button !== 0) return;
               event.currentTarget.setPointerCapture(event.pointerId);
@@ -113,11 +129,13 @@ export function PhotoCrop({ image, onCancel, onApply }) {
           />
         </div>
         <label>
-          <span>Zoom · {Number(zoom.toFixed(2))}×</span>
+          <span>
+            {t("Zoom ·")} {Number(zoom.toFixed(2))}×
+          </span>
           <input
             type="range"
             min={1}
-            aria-label="Zoom"
+            aria-label={t("Zoom")}
             max={maxZoom}
             disabled={maxZoom === 1}
             step="any"
@@ -125,10 +143,12 @@ export function PhotoCrop({ image, onCancel, onApply }) {
             onChange={(e) => changeZoom(e.target.valueAsNumber)}
           />
         </label>
-        {[
-          ["x", "Horizontal position", travelX],
-          ["y", "Vertical position", travelY],
-        ].map(([axis, label, travel]) => (
+        {(
+          [
+            ["x", t("Horizontal position"), travelX],
+            ["y", t("Vertical position"), travelY],
+          ] as const
+        ).map(([axis, label, travel]) => (
           <label key={axis}>
             {label}
             <input
@@ -147,10 +167,10 @@ export function PhotoCrop({ image, onCancel, onApply }) {
         ))}
         <div className="row">
           <button type="button" onClick={onCancel}>
-            Cancel
+            {t("Cancel")}
           </button>
           <button type="button" className="primary" onClick={apply}>
-            Use photo
+            {t("Use photo")}
           </button>
         </div>
       </div>

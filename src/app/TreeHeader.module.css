@@ -432,3 +432,34 @@ header .tools > button {
     outline-color: #abded6;
   }
 }
+.language {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 12px 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.language select {
+  width: auto;
+  margin-left: auto;
+  padding: 7px;
+  font: inherit;
+}
+.header :global(#moreTools),
+.header :global(#formats) {
+  max-height: calc(100dvh - var(--bar) - 12px);
+  overflow: auto;
+}
+@media (max-width: 420px) {
+  .header .tools .optionsButton svg {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .header .openIndex svg,
+  .structureMode .tools > button svg {
+    display: none;
+  }
+}

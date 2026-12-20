@@ -8,6 +8,19 @@ export default defineConfig(
   { ignores: ["dist/**", ".*/**", "playwright-report/**", "test-results/**"] },
   js.configs.recommended,
   {
+    files: ["src/**/*.{js,jsx,mjs,cjs}"],
+    ignores: ["**/*.test.mjs"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "Program",
+          message: "Use TypeScript for application code.",
+        },
+      ],
+    },
+  },
+  {
     files: ["src/**/*.{js,jsx,ts,tsx,mjs,mts}", "e2e/**/*.mjs"],
     languageOptions: { globals: globals.browser },
   },

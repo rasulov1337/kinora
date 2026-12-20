@@ -1,14 +1,18 @@
+import type { Person, Place } from "@/domain/people/person.mts";
+import type { Topology, GeometryCollection } from "topojson-specification";
+import { useLanguage } from "@/i18n/LanguageProvider.tsx";
 import styles from "./MapView.module.css";
 import viewStyles from "@/features/calendar/FamilyViews.module.css";
 import { displayName } from "@/domain/people/names.mts";
-import React, { useEffect, useState, useRef, useMemo } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import atlas from "world-atlas/countries-50m.json";
 import { feature } from "topojson-client";
-import { cityIndex, locate, splitDateLine } from "./places.mjs";
+import { cityIndex, locate, splitDateLine } from "./places.mts";
 import { MapPin, Pencil } from "lucide-react";
-const countries = feature(atlas, atlas.objects.countries);
+const world = atlas as unknown as Topology<{ countries: GeometryCollection }>;
+const countries = feature(world, world.objects.countries);
 for (const country of countries.features)
   country.geometry = splitDateLine(country.geometry);
 const labels = {
@@ -16,18 +20,28 @@ const labels = {
   residence: "Residence",
   deathPlace: "Place of death",
 };
-export default function MapView({ people, edit, savePin }) {
-  const container = useRef(null),
-    map = useRef(null);
-  const [index, load] = useState(null),
+type Point = [number, number];
+export interface MapProps {
+  people: Person[];
+  edit: (person: Person) => void;
+  savePin: (entry: { p: Person; k: Place }, point: Point) => void;
+}
+export default function MapView({ people, edit, savePin }: MapProps) {
+  const { t, lang } = useLanguage();
+
+  const container = useRef<HTMLDivElement>(null),
+    map = useRef<L.Map | null>(null);
+  const [index, load] = useState<ReturnType<typeof cityIndex> | false | null>(
+      null,
+    ),
     [filter, choose] = useState("all"),
-    [active, select] = useState(null),
+    [active, select] = useState<string | null>(null),
     [placing, place] = useState(false),
-    [candidate, pin] = useState(null);
+    [candidate, pin] = useState<Point | null>(null);
   const entries = useMemo(
     () =>
       people.flatMap((p) =>
-        Object.keys(labels)
+        (Object.keys(labels) as Place[])
           .filter(
             (k) =>
               (filter === "all" || k === filter) &&
@@ -35,10 +49,10 @@ export default function MapView({ people, edit, savePin }) {
               p[k]?.trim(),
           )
           .map((k) => {
-            const matches = index ? locate(index, p[k]) : [];
-            const point =
+            const matches = index ? locate(index, p[k]!) : [];
+            const point: Point | null =
               p.pins?.[k] ||
-              (matches.length === 1 ? matches[0].slice(3) : null);
+              (matches.length === 1 ? [matches[0][3], matches[0][4]] : null);
             return { key: p.id + ":" + k, p, k, point, matches };
           }),
       ),
@@ -48,26 +62,28 @@ export default function MapView({ people, edit, savePin }) {
     place(false);
     pin(null);
   }, [people]);
-  const sidebar = useRef(null);
+  const sidebar = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (active) sidebar.current.scrollTop = 0;
+    if (active && sidebar.current) sidebar.current.scrollTop = 0;
   }, [active]);
   const selected = entries.find((e) => e.key === active);
-  function focus(e) {
+  function focus(e: (typeof entries)[number]) {
     select(e.key);
     place(false);
     pin(null);
-    if (e.point)
+    if (e.point && map.current)
       map.current.setView(e.point, Math.max(5, map.current.getZoom()), {
         animate: false,
       });
   }
   useEffect(() => {
+    if (!container.current) return;
     fetch("./data/cities.json")
       .then((r) => r.json())
       .then((data) => load(cityIndex(data)))
       .catch(() => load(false));
     const m = (map.current = L.map(container.current, {
+      zoomControl: false,
       minZoom: 1,
       maxZoom: 12,
       zoomSnap: 0.25,
@@ -79,6 +95,13 @@ export default function MapView({ people, edit, savePin }) {
         [88, 195],
       ],
     }).setView([25, 0], 1));
+    L.control
+      .zoom({ zoomInTitle: t("Zoom in"), zoomOutTitle: t("Zoom out") })
+      .addTo(m);
+    const regions = new Intl.DisplayNames(lang, {
+      type: "region",
+      fallback: "none",
+    });
     L.geoJSON(countries, {
       style: {
         color: "#92aac1",
@@ -86,8 +109,12 @@ export default function MapView({ people, edit, savePin }) {
         fillColor: "#f7fafc",
         fillOpacity: 1,
       },
-      onEachFeature: (f, l) =>
-        l.bindTooltip(f.properties.name, { sticky: true }),
+      onEachFeature: (f, l) => {
+        // World Atlas stores numeric region codes. Intl resolves them to ISO codes.
+        const code = f.id && new Intl.Locale("und-" + f.id).region;
+        const name = code && lang !== "en" ? regions.of(code) : undefined;
+        l.bindTooltip(name || t(f.properties.name), { sticky: true });
+      },
     }).addTo(m);
     const observer = new ResizeObserver(() => m.invalidateSize());
     observer.observe(container.current);
@@ -95,19 +122,20 @@ export default function MapView({ people, edit, savePin }) {
       observer.disconnect();
       m.remove();
     };
-  }, []);
+  }, [lang, t]);
   useEffect(() => {
-    const m = map.current,
-      layer = L.layerGroup().addTo(m),
-      groups = new Map();
+    const m = map.current;
+    if (!m) return;
+    const layer = L.layerGroup().addTo(m),
+      groups = new Map<string, typeof entries>();
     for (const e of entries)
       if (e.point) {
         const key = e.point.join(",");
         if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(e);
+        groups.get(key)!.push(e);
       }
     for (const group of groups.values()) {
-      const marker = L.circleMarker(group[0].point, {
+      const marker = L.circleMarker(group[0].point!, {
         radius: 9,
         weight: 2,
         color: "#fff",
@@ -131,25 +159,30 @@ export default function MapView({ people, edit, savePin }) {
         pin(null);
       });
     }
-    const points = entries.filter((e) => e.point).map((e) => e.point);
+    const points = entries.map((e) => e.point).filter((p) => p !== null);
     if (points.length)
       m.fitBounds(points, { padding: [30, 30], maxZoom: 5, animate: false });
     else m.setView([25, 0], 1);
-    return () => layer.remove();
-  }, [entries]);
+    return () => {
+      layer.remove();
+    };
+  }, [entries, lang]);
   useEffect(() => {
     if (!placing) return;
     const m = map.current;
-    const handler = (e) => {
+    if (!m) return;
+    const handler = (e: L.LeafletMouseEvent) => {
       if (Math.abs(e.latlng.lng) <= 180)
-        pin([e.latlng.lat, e.latlng.lng].map((n) => +n.toFixed(5)));
+        pin([+e.latlng.lat.toFixed(5), +e.latlng.lng.toFixed(5)]);
     };
     m.on("click", handler);
-    return () => m.off("click", handler);
+    return () => {
+      m.off("click", handler);
+    };
   }, [placing]);
   useEffect(() => {
     const point = candidate || selected?.point;
-    if (!point) return;
+    if (!point || !map.current) return;
     const layer = L.circleMarker(point, {
       radius: 14,
       color: "#182f68",
@@ -157,7 +190,9 @@ export default function MapView({ people, edit, savePin }) {
       fill: false,
       interactive: false,
     }).addTo(map.current);
-    return () => layer.remove();
+    return () => {
+      layer.remove();
+    };
   }, [candidate, selected]);
   return (
     <div className={`${viewStyles.split} ${styles.geography}`}>
@@ -167,16 +202,16 @@ export default function MapView({ people, edit, savePin }) {
           ref={container}
         />
         <small>
-          Boundaries by Natural Earth · Cities from{" "}
+          {t("Boundaries by Natural Earth · Cities from")}{" "}
           <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">
             GeoNames
           </a>{" "}
-          (filtered, CC BY 4.0) · Leaflet
+          {t("(filtered, CC BY 4.0) · Leaflet")}
         </small>
       </div>
       <aside ref={sidebar}>
         <select
-          aria-label="Location type"
+          aria-label={t("Location type")}
           value={filter}
           onChange={(e) => {
             choose(e.target.value);
@@ -185,28 +220,28 @@ export default function MapView({ people, edit, savePin }) {
             pin(null);
           }}
         >
-          <option value="all">All places</option>
+          <option value="all">{t("All places")}</option>
           {Object.entries(labels).map(([k, v]) => (
             <option key={k} value={k}>
-              {v}
+              {t(v)}
             </option>
           ))}
         </select>
         <p>
           {index === null
-            ? "Loading cities…"
+            ? t("Loading cities…")
             : index === false
-              ? "City index unavailable. Set pins manually."
-              : entries.filter((e) => e.point).length +
-                " of " +
-                entries.length +
-                " locations mapped"}
+              ? t("City index unavailable. Set pins manually.")
+              : t("{mapped} of {total} locations mapped", {
+                  mapped: entries.filter((e) => e.point).length,
+                  total: entries.length,
+                })}
         </p>
         {selected && (
           <div className="result">
             <b>{selected.p[selected.k]}</b>
             <p>
-              {displayName(selected.p)} · {labels[selected.k]}
+              {displayName(selected.p)} · {t(labels[selected.k])}
             </p>
             {!selected.point &&
               selected.matches.map(([name, country, state, lat, lng], i) => (
@@ -214,14 +249,14 @@ export default function MapView({ people, edit, savePin }) {
                   key={i}
                   onClick={() => {
                     pin([lat, lng]);
-                    map.current.setView([lat, lng], 5);
+                    map.current?.setView([lat, lng], 5);
                   }}
                 >
                   {name}, {state} {country}
                 </button>
               ))}
             {placing ? (
-              <p>Click the map to set the pin.</p>
+              <p>{t("Click the map to set the pin.")}</p>
             ) : (
               <button
                 onClick={() => {
@@ -229,7 +264,7 @@ export default function MapView({ people, edit, savePin }) {
                   pin(null);
                 }}
               >
-                <MapPin /> {selected.point ? "Adjust pin" : "Place pin"}
+                <MapPin /> {selected.point ? t("Adjust pin") : t("Place pin")}
               </button>
             )}
             {candidate && (
@@ -237,11 +272,11 @@ export default function MapView({ people, edit, savePin }) {
                 className="primary"
                 onClick={() => savePin(selected, candidate)}
               >
-                Save pin
+                {t("Save pin")}
               </button>
             )}
             <button onClick={() => edit(selected.p)}>
-              <Pencil /> Edit profile
+              <Pencil /> {t("Edit profile")}
             </button>
           </div>
         )}
@@ -256,14 +291,16 @@ export default function MapView({ people, edit, savePin }) {
             <div>
               {e.p[e.k]}
               <small>
-                {displayName(e.p)} · {labels[e.k]}
-                {e.point ? "" : " · Needs pin"}
+                {displayName(e.p)} · {t(labels[e.k])}
+                {e.point ? "" : " " + t("· Needs pin")}
               </small>
             </div>
           </button>
         ))}
         {!entries.length && (
-          <p>Add a city and country under Life and heritage in a profile.</p>
+          <p>
+            {t("Add a city and country under Life and heritage in a profile.")}
+          </p>
         )}
         {people
           .filter((p) => !entries.some((e) => e.p === p))

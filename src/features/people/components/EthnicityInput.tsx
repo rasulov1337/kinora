@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider.tsx";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Person } from "@/domain/people/person.mts";
 import styles from "./EthnicityInput.module.css";
@@ -15,6 +16,8 @@ export function EthnicityInput({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const { t } = useLanguage();
+
   const id = useId();
   const list = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -56,7 +59,7 @@ export function EthnicityInput({
   }
   return (
     <div className={styles.field}>
-      <label htmlFor={id}>Ethnicity</label>
+      <label htmlFor={id}>{t("Ethnicity")}</label>
       <input
         id={id}
         name="ethnicity"
@@ -70,12 +73,14 @@ export function EthnicityInput({
         }
         placeholder={
           inherited
-            ? inherited + " (from father)"
-            : "Search or enter an ethnicity"
+            ? inherited + " " + t("(from father)")
+            : t("Search or enter an ethnicity")
         }
         aria-description={
           inherited
-            ? "Leave blank to inherit " + inherited + " from the father."
+            ? t("Leave blank to inherit {value} from the father.", {
+                value: inherited,
+              })
             : undefined
         }
         value={value}
@@ -119,7 +124,7 @@ export function EthnicityInput({
           id={id + "-list"}
           ref={list}
           role="listbox"
-          aria-label="Saved ethnicities"
+          aria-label={t("Saved ethnicities")}
         >
           {matches.map((item, i) => (
             <div

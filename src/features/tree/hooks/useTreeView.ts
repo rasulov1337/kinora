@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/LanguageProvider.tsx";
 import { useState, useMemo, useCallback } from "react";
 import {
   loadShowEthnicities,
@@ -6,7 +7,7 @@ import {
 import type { FamilyTree, Person } from "@/domain/people/person.mts";
 import type { FamilyMode } from "@/domain/family/bloodline.mts";
 import type { FamilyNode } from "../components/PersonNode.tsx";
-import type { connection } from "@/domain/family/relationships.mts";
+import { connection } from "@/domain/family/relationships.mts";
 import treeStyles from "../components/FamilyTree.module.css";
 import {
   displayName as name,
@@ -23,8 +24,20 @@ export function useTreeView(
   tree: FamilyTree,
   open: (p: Person | null) => void,
 ) {
+  const { t, lang, relationship } = useLanguage();
+
   const { people } = tree;
-  const [route, mark] = useState<Route | null>(null);
+  const [path, mark] = useState<string[] | null>(null);
+  const route = useMemo(() => {
+    if (!path) return null;
+    const result = connection(
+      people,
+      path[0],
+      path[path.length - 1],
+      relationship,
+    );
+    return result && { ...result, label: t(result.label) };
+  }, [people, path, relationship, t]);
   const clearRoute = useCallback(() => mark(null), []);
   const [view, setView] = useState<View | null>(null);
   const [showEthnicities, updateEthnicities] = useState(loadShowEthnicities);
@@ -42,9 +55,9 @@ export function useTreeView(
   const { visible: records, labels } = useMemo(
     () =>
       root && view
-        ? familyScope(people, root, view.mode)
+        ? familyScope(people, root, view.mode, relationship, t("Focus"))
         : { visible: people, labels: undefined },
-    [people, root, view],
+    [people, root, view, relationship, t],
   );
   const visible = useMemo(() => {
     if (!root) return profiles;
@@ -77,11 +90,15 @@ export function useTreeView(
   const preview = useMemo(
     () =>
       hidden
-        ? structureOnly(visible)
+        ? { ...structureOnly(visible), title: t("Family tree") }
         : root && view
-          ? { title: view.mode + " of " + name(root), people: records }
+          ? {
+              title:
+                t(view.mode) + (lang === "en" ? " of " : " · ") + name(root),
+              people: records,
+            }
           : tree,
-    [tree, hidden, visible, root, view, records],
+    [tree, hidden, visible, root, view, records, t, lang],
   );
   function togglePrivacy() {
     setDirectory(false);
@@ -127,7 +144,7 @@ export function useTreeView(
               open: () => open(originals.get(p.id)!),
               ethnicities: ethnicityLabels.get(p.id),
               label: showEthnicities
-                ? p.ethnicity || "Not specified"
+                ? p.ethnicity || t("Not specified")
                 : showLabels && labels?.get(p.id),
             },
         className:
@@ -159,6 +176,7 @@ export function useTreeView(
       showLabels,
       showEthnicities,
       ethnicityLabels,
+      t,
       labels,
       focusId,
     ],
@@ -202,7 +220,7 @@ export function useTreeView(
   }
   function highlight(result: Route) {
     setView(null);
-    mark(result);
+    mark(result.path);
     requestFit();
   }
   return {

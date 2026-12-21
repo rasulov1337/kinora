@@ -21,6 +21,12 @@ npm run dev
 
 Open the local URL printed by Vite. The first visit loads a sample family. Kinora needs no account or database server. After installing dependencies, you can run the local server offline.
 
+## Install and use offline
+
+Open Kinora over HTTPS and stay online while it downloads the app files on your first visit. In Chrome or Edge, choose **Install Kinora** from the browser menu. On iPhone or iPad, use Safari’s **Share → Add to Home Screen**.
+
+Once the files are cached, you can reopen Kinora offline, edit profiles, explore the map and export your tree. Export a backup before clearing site data or switching devices. To try this locally, run `npm run build` followed by `npx vite preview` and open the localhost URL.
+
 ## Explore the sample family
 
 How are Emma Bennett and Ava Carter related? Open **Emma Bennett** and choose **Show bloodline**. The tree labels Ava as Emma’s first cousin. Follow their branches up to Arthur and Eleanor, the grandparents they share.
@@ -66,7 +72,7 @@ npm run test:e2e
 
 See [Architecture](docs/ARCHITECTURE.md) for data flow and project structure. To preview the build manually, run `npm exec -- vite preview`.
 
-Vite writes the production site to `dist/`. Serve it over HTTP at a domain root or repository subpath. A hosted copy needs a connection to load uncached assets.
+Vite writes the production site to `dist/`. Serve it over HTTP at a domain root or repository subpath.
 
 ### Publish to GitHub Pages
 

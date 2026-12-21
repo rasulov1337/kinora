@@ -21,6 +21,12 @@ npm run dev
 
 Vite’ın terminalde gösterdiği yerel adresi tarayıcınızda açın. İlk açılışta örnek bir soy ağacı göreceksiniz. Kinora’yı kullanmak için hesap açmanız veya veritabanı sunucusu kurmanız gerekmez. Bağımlılıkları kurduktan sonra yerel sunucuyu internet bağlantısı olmadan çalıştırabilirsiniz.
 
+## Kurulum ve çevrimdışı kullanım
+
+Kinora’yı HTTPS üzerinden açın ve ilk ziyarette uygulama dosyalarının indirilmesini bekleyin. Chrome veya Edge menüsünden **Kinora’yı yükle** seçeneğini seçin. iPhone veya iPad’de Safari’nin **Paylaş → Ana Ekrana Ekle** menüsünü kullanın.
+
+Dosyalar önbelleğe alındıktan sonra Kinora’yı çevrimdışı açabilir, profilleri düzenleyebilir, haritayı inceleyebilir ve soy ağacınızı dışa aktarabilirsiniz. Site verilerini silmeden veya cihaz değiştirmeden önce yedek alın. Yerel olarak denemek için sırasıyla `npm run build` ve `npx vite preview` komutlarını çalıştırıp localhost adresini açın.
+
 ## Örnek aileyi keşfedin
 
 Emma Bennett ile Ava Carter arasında nasıl bir akrabalık var? **Emma Bennett** kartını açıp **Show bloodline** seçeneğine tıklayın. Ava’nın adının altında Emma’nın kuzeni olduğunu göreceksiniz. İki dalı da yukarı doğru izlediğinizde ortak büyükanne ve büyükbabaları Eleanor ile Arthur’a ulaşırsınız.
@@ -66,7 +72,7 @@ npm run test:e2e
 
 Veri akışı ve proje yapısı için [mimari belgesine](docs/ARCHITECTURE.md) bakın. Derlemeyi kendiniz önizlemek için `npm exec -- vite preview` komutunu çalıştırın.
 
-Vite, yayıma hazır siteyi `dist/` dizinine yazar. Siteyi HTTP üzerinden alan adının kökünde veya depoya ait bir alt yolda sunabilirsiniz. Yayımlanan sitede önbelleğe alınmamış dosyaları yüklemek için internet bağlantısı gerekir.
+Vite, yayıma hazır siteyi `dist/` dizinine yazar. Siteyi HTTP üzerinden alan adının kökünde veya depoya ait bir alt yolda sunabilirsiniz.
 
 ### GitHub Pages ile yayımlama
 

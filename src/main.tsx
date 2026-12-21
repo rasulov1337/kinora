@@ -14,3 +14,9 @@ createRoot(document.getElementById("root")!).render(
     </LanguageProvider>
   </ReactFlowProvider>,
 );
+
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch((error: unknown) => {
+    console.warn("Kinora offline setup failed", error);
+  });
+}

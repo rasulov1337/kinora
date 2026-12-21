@@ -37,7 +37,7 @@ Emma Bennett ile Ava Carter arasında nasıl bir akrabalık var? **Emma Bennett*
 
 ## Kendi soy ağacınızı oluşturun
 
-Örnek aileyi silmek için **Tree options → Clear tree** seçeneğini kullanın. Daha önce Kinora’dan dışa aktardığınız bir dosyayı yüklemek için **Tree options → Import JSON** seçeneğini kullanın.
+Örnek aileyi silmek için **Tree options → Clear tree** seçeneğini kullanın. Daha önce Kinora’dan dışa aktardığınız bir dosyayı yüklemek için **Tree options → Import tree** (`.json`, `.kinora`, `.bloodline`) seçeneğini kullanın.
 
 1. **Bir kişi ekleyin.** Ad, soyadı veya lakaptan biri yeterlidir. Doğum tarihi kesin olarak bilinmiyorsa yılı, tahmini yılı veya bir yıl aralığını girebilirsiniz. HEIC ve HEIF dâhil çeşitli biçimlerdeki grup fotoğraflarından bir kişinin portresini kırpabilirsiniz.
 2. **Ebeveynleri bağlayın.** Kayıtlı kişiler arasında arama yapın veya soyadına göre sunulan önerilerden birini seçin. Kinora aynı kuşaktaki kişileri aynı satıra yerleştirir ve kardeşleri doğum tarihine göre sıralar. Bir kartı düzenlemek için karta tıklayın.

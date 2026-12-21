@@ -20,7 +20,8 @@ import { TreeControls } from "@/features/tree/components/TreeControls.tsx";
 import { FamilyView } from "@/features/calendar/FamilyViews.tsx";
 import { History, Finder } from "@/features/backups/Archive.tsx";
 
-type Panel = "clear" | "calendar" | "map" | "history" | "finder";
+type Panel =
+  "clear" | "calendar" | "map" | "history" | "finder" | { backup: File };
 export function App() {
   const { t } = useLanguage();
 
@@ -118,8 +119,13 @@ export function App() {
           }}
         />
       )}
-      {panel === "history" && (
-        <History tree={tree} commit={replaceTree} close={close} />
+      {(panel === "history" || (panel && typeof panel === "object")) && (
+        <History
+          initialFile={panel === "history" ? null : panel.backup}
+          tree={tree}
+          commit={replaceTree}
+          close={close}
+        />
       )}
       {panel === "finder" && (
         <Finder

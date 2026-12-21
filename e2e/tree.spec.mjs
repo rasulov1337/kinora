@@ -549,3 +549,42 @@ for (const [
     },
   );
 }
+
+test("Import tree restores an encrypted backup after a password retry", async ({
+  page,
+}) => {
+  const password = "sample-backup-passphrase";
+  await button(page, "Tree options").click();
+  await button(page, "Backups").click();
+  const dialog = page.getByRole("dialog", { name: "Backups" });
+  const pass = dialog.locator('input[name="password"]');
+  await pass.fill(password);
+  await dialog.locator('input[name="repeat"]').fill(password);
+  const downloaded = page.waitForEvent("download");
+  await button(page, "Download encrypted backup").click();
+  const file = await downloaded;
+  await page.keyboard.press("Escape");
+  await card(page, "Emma").click();
+  await page.locator('input[name="first"]').fill("Jane");
+  await button(page, "Save changes").click();
+  await button(page, "Tree options").click();
+  const chooser = page.waitForEvent("filechooser");
+  await button(page, "Import tree").click();
+  const picker = await chooser;
+  expect(await picker.element().getAttribute("accept")).toContain(".kinora");
+  await picker.setFiles({
+    name: file.suggestedFilename(),
+    mimeType: "application/octet-stream",
+    buffer: await readFile(await file.path()),
+  });
+  await pass.fill("wrong");
+  await button(page, "Restore backup").click();
+  await expect(dialog.getByRole("alert")).toContainText("Incorrect password");
+  await pass.fill(password);
+  page.once("dialog", (confirmation) => confirmation.accept());
+  await button(page, "Restore backup").click();
+  await expect(dialog).toBeHidden();
+  await expect(card(page, "Emma")).toBeVisible();
+  await button(page, "Undo").click();
+  await expect(card(page, "Jane")).toBeVisible();
+});

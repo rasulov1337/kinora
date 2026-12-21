@@ -20,7 +20,7 @@ export const messages: Record<string, [ru: string, tr: string]> = {
   "Show ethnicities": ["Показать этничность", "Etnik kökenleri göster"],
   "Dark mode": ["Тёмная тема", "Koyu mod"],
   Backups: ["Резервные копии", "Yedekler"],
-  "Import JSON": ["Импорт JSON", "JSON içe aktar"],
+  "Import tree": ["Импортировать древо", "Ağacı içe aktar"],
   "Clear tree": ["Очистить древо", "Ağacı temizle"],
   "Only numbered people and family connections will be exported.": [
     "В файл попадут только номера людей и родственные связи.",

@@ -145,10 +145,12 @@ export function Finder({
   );
 }
 export function History({
+  initialFile,
   tree,
   commit,
   close,
 }: {
+  initialFile: File | null;
   tree: FamilyTree;
   commit: (tree: FamilyTree) => void;
   close: () => void;
@@ -160,7 +162,7 @@ export function History({
     ),
     [error, fail] = useState(""),
     [busy, wait] = useState(false),
-    [file, choose] = useState<File | null>(null);
+    [file, choose] = useState<File | null>(initialFile);
   useEffect(() => {
     versions()
       .then(list)
@@ -217,7 +219,14 @@ export function History({
         {file && (
           <div>
             {file.name}{" "}
-            <button type="button" onClick={() => choose(null)}>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                fail("");
+                choose(null);
+              }}
+            >
               {t("Cancel restore")}
             </button>
           </div>

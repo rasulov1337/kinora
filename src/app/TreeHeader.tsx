@@ -41,7 +41,7 @@ export function TreeHeader({
   toggleSidebar: () => void;
   tree: FamilyTree;
   view: TreeView["header"];
-  show: (panel: "history" | "clear") => void;
+  show: (panel: "history" | "clear" | { backup: File }) => void;
   open: (p: Person) => void;
   commit: (tree: FamilyTree) => boolean;
   rename: (title: string) => void;
@@ -78,6 +78,10 @@ export function TreeHeader({
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    if (/\.(kinora|bloodline)$/i.test(file.name)) {
+      show({ backup: file });
+      return;
+    }
     try {
       const next = restore(await file.text());
       layout(next.people);
@@ -279,7 +283,7 @@ export function TreeHeader({
               </button>
               <button onClick={() => picker.current?.click()}>
                 <Upload />
-                {t("Import JSON")}
+                {t("Import tree")}
               </button>
               <button
                 disabled={busy}
@@ -302,7 +306,7 @@ export function TreeHeader({
               hidden
               ref={picker}
               type="file"
-              accept=".json,application/json"
+              accept=".json,application/json,.kinora,.bloodline"
               onChange={importTree}
             />
           </>

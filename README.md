@@ -37,7 +37,7 @@ How are Emma Bennett and Ava Carter related? Open **Emma Bennett** and choose **
 
 ## Build your own tree
 
-Choose **Tree options → Clear tree** to remove the sample family, or **Tree options → Import JSON** to load an existing Kinora export.
+Choose **Tree options → Clear tree** to remove the sample family, or **Tree options → Import tree** (`.json`, `.kinora`, `.bloodline`) to load an existing Kinora export.
 
 1. **Add a person.** A first name, surname or nickname is enough. If a birth date is uncertain, record a year, an estimate or a range. You can crop a portrait from a group photo, including HEIC and HEIF images.
 2. **Connect parents.** Search existing profiles or choose a surname suggestion. Kinora aligns generations and orders siblings by birth date. Click any card to edit it.

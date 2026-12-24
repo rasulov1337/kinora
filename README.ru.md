@@ -85,3 +85,7 @@ Vite сохраняет готовый сайт в каталоге `dist/`. Е�
 ### Данные карты
 
 Границы на карте взяты из [World Atlas](https://github.com/topojson/world-atlas). Для поиска городов используются данные [GeoNames](https://www.geonames.org/) по лицензии [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), полученные через пакет `all-the-cities`. Чтобы заново создать файл `public/data/cities.json` с отобранными городами и округлёнными координатами, выполните `node scripts/generate-cities.cjs`.
+
+## Лицензия
+
+Исходный код Kinora распространяется по [лицензии MIT](LICENSE). Для сторонних библиотек и материалов действуют их собственные лицензии.

@@ -85,3 +85,7 @@ Pull requests and pushes to `main` run the same checks, including browser tests.
 ### Map data
 
 Map boundaries come from [World Atlas](https://github.com/topojson/world-atlas). City search uses [GeoNames](https://www.geonames.org/) data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) via `all-the-cities`. Run `node scripts/generate-cities.cjs` to regenerate `public/data/cities.json` with filtered cities and rounded coordinates.
+
+## License
+
+Kinora’s source code is available under the [MIT License](LICENSE). Third-party dependencies and assets retain their own licenses.

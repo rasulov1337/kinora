@@ -85,3 +85,7 @@ Vite, yayıma hazır siteyi `dist/` dizinine yazar. Siteyi HTTP üzerinden alan 
 ### Harita verileri
 
 Haritadaki sınırlar [World Atlas](https://github.com/topojson/world-atlas) projesinden alınır. Şehir aramasında `all-the-cities` paketi aracılığıyla [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) lisanslı [GeoNames](https://www.geonames.org/) verileri kullanılır. Seçilen şehirleri ve yuvarlanmış koordinatları içeren `public/data/cities.json` dosyasını yeniden oluşturmak için `node scripts/generate-cities.cjs` komutunu çalıştırın.
+
+## Lisans
+
+Kinora’nın kaynak kodu [MIT Lisansı](LICENSE) kapsamında sunulur. Üçüncü taraf kütüphaneler ve içerikler kendi lisanslarına tabidir.
